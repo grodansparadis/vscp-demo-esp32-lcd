@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "settings": {
+    "scrollSpeed": 300,
+    "scrollDelay": 1500,
+    "scrollGap": 4,
+    "messageTime": 10,
+    "staleText": "--"
+  },
+  "vars": [
+    {
+      "name": "temp",
+      "class": 10,
+      "type": 6,
+      "value": "measurement",
+      "format": "%.1f",
+      "stale": 900,
+      "sample": "21.5",
+      "sampleUnit": 1
+    },
+    {
+      "name": "hum",
+      "class": 10,
+      "type": 35,
+      "value": "measurement",
+      "format": "%.0f",
+      "stale": 900,
+      "sample": "45"
+    },
+    {
+      "name": "door",
+      "class": 20,
+      "type": -1,
+      "zone": 1,
+      "value": "type",
+      "map": [[3, "Open"], [4, "Closed"], [7, "Open"], [8, "Closed"]],
+      "sample": "4"
+    }
+  ],
+  "glyphs": [
+    {
+      "name": "bell",
+      "bits": ["..#..", ".###.", ".###.", ".###.", "#####", ".....", "..#..", "....."]
+    },
+    {
+      "name": "drop",
+      "bits": ["..#..", "..#..", ".#.#.", ".#.#.", "#...#", "#...#", ".###.", "....."]
+    },
+    {
+      "name": "thermo",
+      "bits": ["..#..", ".#.#.", ".#.#.", ".#.#.", ".###.", "#####", "#####", ".###."]
+    }
+  ],
+  "images": [
+    {
+      "name": "heart",
+      "w": 1,
+      "h": 1,
+      "interval": 600,
+      "frames": [
+        [".....", ".#.#.", "#####", "#####", ".###.", "..#..", ".....", "....."],
+        [".....", ".....", ".#.#.", ".###.", "..#..", ".....", ".....", "....."]
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "name": "Clock",
+      "duration": 6,
+      "font": "big",
+      "lines": [{ "text": "{{time|%H:%M}}", "align": "center" }]
+    },
+    {
+      "name": "Date",
+      "duration": 4,
+      "lines": [
+        { "text": "{{date|%a %d %b %Y}}", "align": "center" },
+        { "text": "{{time}}", "align": "center" }
+      ]
+    },
+    {
+      "name": "Climate",
+      "duration": 5,
+      "requireData": true,
+      "lines": [
+        "{{img:thermo}} {{temp}}{{temp.unit}}",
+        "{{img:drop}} {{hum}}{{hum.unit}}"
+      ]
+    },
+    {
+      "name": "Door",
+      "duration": 4,
+      "requireData": true,
+      "lines": ["Door", { "text": "{{door}}", "align": "right" }]
+    },
+    {
+      "name": "Node",
+      "duration": 5,
+      "lines": [{ "text": "{{name}} - VSCP LCD display demo", "scroll": "auto" }, "{{ip}}"],
+      "images": [{ "name": "heart", "x": 15, "y": 1 }]
+    }
+  ],
+  "alarms": [
+    {
+      "name": "Alarm",
+      "class": 1,
+      "type": 2,
+      "clearClass": 1,
+      "clearType": 13,
+      "color": "#ff0000",
+      "blink": 500,
+      "blinkMode": "backlight",
+      "timeout": 0,
+      "lines": [
+        { "text": "{{img:bell}} ALARM {{img:bell}}", "align": "center" },
+        { "text": "Zone {{event.zone}}/{{event.subzone}} {{event.time|%H:%M}}", "align": "center" }
+      ]
+    }
+  ]
+}

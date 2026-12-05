@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="720" viewBox="0 0 1250 720">
+<style>
+text{font-family:Helvetica,Arial,sans-serif;font-size:12px;fill:#1b2a33}
+.t{font-size:20px;font-weight:bold}.st{font-size:13px;fill:#4a5d66}
+.h{font-size:14px;font-weight:bold}.s{font-size:10.5px;fill:#4a5d66}.pn{font-size:10px;fill:#7a8a92}
+.b{fill:#f4f8fa;stroke:#1b2a33;stroke-width:1.6}.bm{fill:#fff7e3;stroke:#1b2a33;stroke-width:1.6}
+.w{fill:none;stroke:#1565c0;stroke-width:1.6}.p{fill:none;stroke:#c62828;stroke-width:1.6}
+.g{fill:none;stroke:#2e7d32;stroke-width:1.6}.c{fill:none;stroke:#1b2a33;stroke-width:1.6}
+.o{fill:none;stroke:#6d4c41;stroke-width:1.6;stroke-dasharray:6 4}.dot{fill:#1b2a33}
+.note{fill:#fffde7;stroke:#d8c96a;stroke-width:1}
+</style>
+<rect width="1250" height="720" fill="#ffffff"/>
+<text x="24" y="34" class="t">vscp-demo-esp32-lcd — I2C display (PCF8574 backpack)</text>
+<text x="24" y="54" class="st">Character LCD 8x1 … 40x4 (HD44780 / KS0066 / ST7066, or WS0010 OLED) on the common "I2C LCD" backpack. Firmware defaults.</text>
+<rect x="280" y="110" width="190" height="176" rx="6" class="b"/>
+<text x="375.0" y="128" class="h" text-anchor="middle">ESP32 DevKit</text>
+<text x="375.0" y="141" class="s" text-anchor="middle">ESP32-WROOM-32 (-D0WD)</text>
+<line x1="262" y1="218" x2="280" y2="218" class="c"/>
+<text x="286" y="222" text-anchor="start">GPIO0</text>
+<line x1="262" y1="240" x2="280" y2="240" class="c"/>
+<text x="286" y="244" text-anchor="start">GPIO2</text>
+<line x1="262" y1="262" x2="280" y2="262" class="c"/>
+<text x="286" y="266" text-anchor="start">GPIO4</text>
+<line x1="470" y1="152" x2="488" y2="152" class="c"/>
+<text x="464" y="156" text-anchor="end">VIN</text>
+<line x1="470" y1="174" x2="488" y2="174" class="c"/>
+<text x="464" y="178" text-anchor="end">3V3</text>
+<line x1="470" y1="196" x2="488" y2="196" class="c"/>
+<text x="464" y="200" text-anchor="end">GND</text>
+<line x1="470" y1="240" x2="488" y2="240" class="c"/>
+<text x="464" y="244" text-anchor="end">GPIO21 SDA</text>
+<line x1="470" y1="262" x2="488" y2="262" class="c"/>
+<text x="464" y="266" text-anchor="end">GPIO22 SCL</text>
+<text x="375" y="302" class="s" text-anchor="middle">USB 5 V → VIN</text>
+<path d="M262,218 L240,218" class="c"/>
+<line x1="190" y1="218" x2="204" y2="218" class="c"/><circle cx="206" cy="218" r="2" fill="#fff" class="c"/><circle cx="224" cy="218" r="2" fill="#fff" class="c"/><line x1="226" y1="218" x2="240" y2="218" class="c"/><line x1="202" y1="209" x2="228" y2="209" class="c"/><line x1="215" y1="209" x2="215" y2="201" class="c"/>
+<text x="215" y="197" class="s" text-anchor="middle">BOOT (on the board)</text>
+<path d="M190,218 L100,218" class="c"/>
+<line x1="100" y1="218" x2="100" y2="226" class="g"/><line x1="91" y1="226" x2="109" y2="226" class="g"/><line x1="95" y1="230" x2="105" y2="230" class="g"/><line x1="98" y1="234" x2="102" y2="234" class="g"/>
+<path d="M262,240 L130,240" class="w"/>
+<line x1="130" y1="240" x2="130" y2="253.0" class="c"/><rect x="124" y="253.0" width="12" height="34" fill="#fff" class="c"/><line x1="130" y1="287.0" x2="130" y2="300" class="c"/>
+<text x="117" y="274.0" class="s" text-anchor="end">R5 330 Ω</text>
+<line x1="130" y1="300" x2="130" y2="314.0" class="c"/><path d="M122,314.0 L138,314.0 L130,328.0 Z" fill="#fff" class="c"/><line x1="122" y1="328.0" x2="138" y2="328.0" class="c"/><line x1="130" y1="328.0" x2="130" y2="344" class="c"/><path d="M140,316.0 l8,-6 M143,322.0 l8,-6" class="c"/>
+<line x1="130" y1="344" x2="130" y2="352" class="g"/><line x1="121" y1="352" x2="139" y2="352" class="g"/><line x1="125" y1="356" x2="135" y2="356" class="g"/><line x1="128" y1="360" x2="132" y2="360" class="g"/>
+<text x="130" y="380" class="s" text-anchor="middle">D1 Wi-Fi (blue, on the board)</text>
+<path d="M262,262 L215,262" class="w"/>
+<line x1="215" y1="262" x2="215" y2="275.0" class="c"/><rect x="209" y="275.0" width="12" height="34" fill="#fff" class="c"/><line x1="215" y1="309.0" x2="215" y2="322" class="c"/>
+<text x="202" y="296.0" class="s" text-anchor="end">R6 330 Ω</text>
+<line x1="215" y1="322" x2="215" y2="336.0" class="c"/><path d="M207,336.0 L223,336.0 L215,350.0 Z" fill="#fff" class="c"/><line x1="207" y1="350.0" x2="223" y2="350.0" class="c"/><line x1="215" y1="350.0" x2="215" y2="366" class="c"/><path d="M225,338.0 l8,-6 M228,344.0 l8,-6" class="c"/>
+<line x1="215" y1="366" x2="215" y2="374" class="g"/><line x1="206" y1="374" x2="224" y2="374" class="g"/><line x1="210" y1="378" x2="220" y2="378" class="g"/><line x1="213" y1="382" x2="217" y2="382" class="g"/>
+<text x="215" y="402" class="s" text-anchor="middle">D2 status (green)</text>
+<path d="M488,152 L510,152" class="p"/>
+<line x1="510" y1="152" x2="510" y2="142" class="p"/><line x1="502" y1="142" x2="518" y2="142" class="p"/>
+<text x="510" y="137" class="s" text-anchor="middle">+5 V</text>
+<path d="M488,174 L545,174" class="p"/>
+<line x1="545" y1="174" x2="545" y2="164" class="p"/><line x1="537" y1="164" x2="553" y2="164" class="p"/>
+<text x="545" y="159" class="s" text-anchor="middle">3V3</text>
+<path d="M488,196 L510,196" class="g"/>
+<line x1="510" y1="196" x2="510" y2="204" class="g"/><line x1="501" y1="204" x2="519" y2="204" class="g"/><line x1="505" y1="208" x2="515" y2="208" class="g"/><line x1="508" y1="212" x2="512" y2="212" class="g"/>
+<rect x="600" y="140" width="190" height="335" rx="8" fill="none" stroke="#9aa9b0" stroke-dasharray="5 4"/>
+<text x="695" y="448" class="s" text-anchor="middle">Level shifter 3.3 V ↔ 5 V</text>
+<text x="695" y="462" class="s" text-anchor="middle">(or a ready BSS138 module)</text>
+<path d="M488,240 L640,240" class="w"/>
+<path d="M488,262 L580,262 L580,400 L640,400" class="w"/>
+<line x1="640" y1="170" x2="640" y2="160" class="p"/><line x1="632" y1="160" x2="648" y2="160" class="p"/>
+<text x="640" y="155" class="s" text-anchor="middle">3V3</text>
+<line x1="640" y1="170" x2="640" y2="188.0" class="c"/><rect x="634" y="188.0" width="12" height="34" fill="#fff" class="c"/><line x1="640" y1="222.0" x2="640" y2="240" class="c"/>
+<text x="627" y="209.0" class="s" text-anchor="end">R1 10 kΩ</text>
+<line x1="740" y1="170" x2="740" y2="160" class="p"/><line x1="732" y1="160" x2="748" y2="160" class="p"/>
+<text x="740" y="155" class="s" text-anchor="middle">+5 V</text>
+<line x1="740" y1="170" x2="740" y2="188.0" class="c"/><rect x="734" y="188.0" width="12" height="34" fill="#fff" class="c"/><line x1="740" y1="222.0" x2="740" y2="240" class="c"/>
+<text x="750" y="209.0" class="s" text-anchor="start">R2 10 kΩ</text>
+<line x1="690" y1="192" x2="690" y2="182" class="p"/><line x1="682" y1="182" x2="698" y2="182" class="p"/>
+<text x="690" y="177" class="s" text-anchor="middle">3V3</text>
+<path d="M690,192 L690,226" class="p"/>
+<line x1="640" y1="240" x2="676" y2="240" class="c"/><line x1="704" y1="240" x2="740" y2="240" class="c"/><line x1="676" y1="240" x2="676" y2="231" class="c"/><line x1="704" y1="240" x2="704" y2="231" class="c"/><line x1="672" y1="231" x2="708" y2="231" class="c"/><line x1="672" y1="226" x2="708" y2="226" class="c"/><path d="M680,231 l4,5 l4,-5 Z" class="dot"/>
+<text x="690" y="258" class="s" text-anchor="middle">Q1 BSS138</text>
+<circle cx="640" cy="240" r="3.2" class="dot"/>
+<circle cx="740" cy="240" r="3.2" class="dot"/>
+<line x1="640" y1="330" x2="640" y2="320" class="p"/><line x1="632" y1="320" x2="648" y2="320" class="p"/>
+<text x="640" y="315" class="s" text-anchor="middle">3V3</text>
+<line x1="640" y1="330" x2="640" y2="348.0" class="c"/><rect x="634" y="348.0" width="12" height="34" fill="#fff" class="c"/><line x1="640" y1="382.0" x2="640" y2="400" class="c"/>
+<text x="627" y="369.0" class="s" text-anchor="end">R3 10 kΩ</text>
+<line x1="740" y1="330" x2="740" y2="320" class="p"/><line x1="732" y1="320" x2="748" y2="320" class="p"/>
+<text x="740" y="315" class="s" text-anchor="middle">+5 V</text>
+<line x1="740" y1="330" x2="740" y2="348.0" class="c"/><rect x="734" y="348.0" width="12" height="34" fill="#fff" class="c"/><line x1="740" y1="382.0" x2="740" y2="400" class="c"/>
+<text x="750" y="369.0" class="s" text-anchor="start">R4 10 kΩ</text>
+<line x1="690" y1="352" x2="690" y2="342" class="p"/><line x1="682" y1="342" x2="698" y2="342" class="p"/>
+<text x="690" y="337" class="s" text-anchor="middle">3V3</text>
+<path d="M690,352 L690,386" class="p"/>
+<line x1="640" y1="400" x2="676" y2="400" class="c"/><line x1="704" y1="400" x2="740" y2="400" class="c"/><line x1="676" y1="400" x2="676" y2="391" class="c"/><line x1="704" y1="400" x2="704" y2="391" class="c"/><line x1="672" y1="391" x2="708" y2="391" class="c"/><line x1="672" y1="386" x2="708" y2="386" class="c"/><path d="M680,391 l4,5 l4,-5 Z" class="dot"/>
+<text x="690" y="418" class="s" text-anchor="middle">Q2 BSS138</text>
+<circle cx="640" cy="400" r="3.2" class="dot"/>
+<circle cx="740" cy="400" r="3.2" class="dot"/>
+<rect x="890" y="198" width="190" height="88" rx="6" class="bm"/>
+<text x="985.0" y="216" class="h" text-anchor="middle">I2C backpack</text>
+<text x="985.0" y="229" class="s" text-anchor="middle">PCF8574(A), 0x27 (0x3F)</text>
+<line x1="872" y1="240" x2="890" y2="240" class="c"/>
+<text x="896" y="244" text-anchor="start">SDA</text>
+<line x1="872" y1="262" x2="890" y2="262" class="c"/>
+<text x="896" y="266" text-anchor="start">SCL</text>
+<line x1="1080" y1="240" x2="1098" y2="240" class="c"/>
+<text x="1074" y="244" text-anchor="end">VCC</text>
+<line x1="1080" y1="262" x2="1098" y2="262" class="c"/>
+<text x="1074" y="266" text-anchor="end">GND</text>
+<path d="M740,240 L872,240" class="w"/>
+<path d="M740,400 L850,400 L850,262 L872,262" class="w"/>
+<path d="M1098,240 L1120,240" class="p"/>
+<line x1="1120" y1="240" x2="1120" y2="230" class="p"/><line x1="1112" y1="230" x2="1128" y2="230" class="p"/>
+<text x="1120" y="225" class="s" text-anchor="middle">+5 V</text>
+<path d="M1098,262 L1135,262" class="g"/>
+<line x1="1135" y1="262" x2="1135" y2="270" class="g"/><line x1="1126" y1="270" x2="1144" y2="270" class="g"/><line x1="1130" y1="274" x2="1140" y2="274" class="g"/><line x1="1133" y1="278" x2="1137" y2="278" class="g"/>
+<line x1="985" y1="286" x2="985" y2="360" stroke="#1b2a33" stroke-width="5"/>
+<text x="995" y="340" class="s" text-anchor="start">16-pin header (LCD pins 1–16)</text>
+<rect x="890" y="360" width="190" height="44" rx="6" class="bm"/>
+<text x="985.0" y="378" class="h" text-anchor="middle">LCD module</text>
+<text x="985.0" y="391" class="s" text-anchor="middle">16x2 … 40x4, 5 V</text>
+<rect x="890" y="430" width="330" height="110" rx="4" class="note"/>
+<text x="900" y="450" class="s" text-anchor="start">PCF8574 → LCD (default map, can be changed)</text>
+<text x="900" y="466" class="s" text-anchor="start">P0 → RS (4)   P1 → RW (5)   P2 → E (6)</text>
+<text x="900" y="482" class="s" text-anchor="start">P3 → backlight transistor</text>
+<text x="900" y="498" class="s" text-anchor="start">P4–P7 → D4–D7 (11–14)</text>
+<text x="900" y="514" class="s" text-anchor="start">40x4: E2 on a free bit, set in the web interface</text>
+<text x="900" y="530" class="s" text-anchor="start">Trimmer on the backpack: contrast</text>
+<rect x="40" y="560" width="1170" height="94" rx="4" class="note"/>
+<text x="50" y="580" class="s" text-anchor="start">Notes</text>
+<text x="50" y="596" class="s" text-anchor="start">• The backpack has 4.7–10 kΩ pull-ups to 5 V on SDA/SCL and the ESP32 is not 5 V tolerant: use the level shifter (or a 3.3 V LCD and backpack on 3V3, no shifter).</text>
+<text x="50" y="612" class="s" text-anchor="start">• Address 0x27 (PCF8574T) or 0x3F (PCF8574AT); the A0–A2 jumpers change it. Set it in Configuration → Display hardware. I2C runs at 100 kHz (400 kHz with short wires).</text>
+<text x="50" y="628" class="s" text-anchor="start">• BOOT button: acknowledges an alarm or removes a message, else click = next screen, double click = previous. Also sends CLASS1.INFORMATION Button.</text>
+<text x="50" y="644" class="s" text-anchor="start">• GPIO numbers are the firmware defaults; any free GPIO can be used (set in the web interface).</text>
+</svg>

@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="800" viewBox="0 0 1290 800">
+<style>
+text{font-family:Helvetica,Arial,sans-serif;font-size:12px;fill:#1b2a33}
+.t{font-size:20px;font-weight:bold}.st{font-size:13px;fill:#4a5d66}
+.h{font-size:14px;font-weight:bold}.s{font-size:10.5px;fill:#4a5d66}.pn{font-size:10px;fill:#7a8a92}
+.b{fill:#f4f8fa;stroke:#1b2a33;stroke-width:1.6}.bm{fill:#fff7e3;stroke:#1b2a33;stroke-width:1.6}
+.w{fill:none;stroke:#1565c0;stroke-width:1.6}.p{fill:none;stroke:#c62828;stroke-width:1.6}
+.g{fill:none;stroke:#2e7d32;stroke-width:1.6}.c{fill:none;stroke:#1b2a33;stroke-width:1.6}
+.o{fill:none;stroke:#6d4c41;stroke-width:1.6;stroke-dasharray:6 4}.dot{fill:#1b2a33}
+.note{fill:#fffde7;stroke:#d8c96a;stroke-width:1}
+</style>
+<rect width="1290" height="800" fill="#ffffff"/>
+<text x="24" y="34" class="t">vscp-demo-esp32-lcd — parallel display (4-bit, write only)</text>
+<text x="24" y="54" class="st">HD44780-compatible LCD on six GPIOs through a 74HCT245 (3.3 V → 5 V levels). RW is tied to GND. Firmware defaults; dashed parts are an option.</text>
+<rect x="280" y="110" width="190" height="330" rx="6" class="b"/>
+<text x="375.0" y="128" class="h" text-anchor="middle">ESP32 DevKit</text>
+<text x="375.0" y="141" class="s" text-anchor="middle">ESP32-WROOM-32 (-D0WD)</text>
+<line x1="262" y1="218" x2="280" y2="218" class="c"/>
+<text x="286" y="222" text-anchor="start">GPIO0</text>
+<line x1="262" y1="240" x2="280" y2="240" class="c"/>
+<text x="286" y="244" text-anchor="start">GPIO2</text>
+<line x1="262" y1="262" x2="280" y2="262" class="c"/>
+<text x="286" y="266" text-anchor="start">GPIO4</text>
+<line x1="470" y1="152" x2="488" y2="152" class="c"/>
+<text x="464" y="156" text-anchor="end">VIN</text>
+<line x1="470" y1="196" x2="488" y2="196" class="c"/>
+<text x="464" y="200" text-anchor="end">GND</text>
+<line x1="470" y1="240" x2="488" y2="240" class="c"/>
+<text x="464" y="244" text-anchor="end">GPIO13 RS</text>
+<line x1="470" y1="262" x2="488" y2="262" class="c"/>
+<text x="464" y="266" text-anchor="end">GPIO14 E</text>
+<line x1="470" y1="284" x2="488" y2="284" class="c"/>
+<text x="464" y="288" text-anchor="end">GPIO25 D4</text>
+<line x1="470" y1="306" x2="488" y2="306" class="c"/>
+<text x="464" y="310" text-anchor="end">GPIO26 D5</text>
+<line x1="470" y1="328" x2="488" y2="328" class="c"/>
+<text x="464" y="332" text-anchor="end">GPIO32 D6</text>
+<line x1="470" y1="350" x2="488" y2="350" class="c"/>
+<text x="464" y="354" text-anchor="end">GPIO33 D7</text>
+<line x1="470" y1="394" x2="488" y2="394" class="c"/>
+<text x="464" y="398" text-anchor="end">GPIO16 BL</text>
+<line x1="470" y1="416" x2="488" y2="416" class="c"/>
+<text x="464" y="420" text-anchor="end">GPIO27 V0</text>
+<text x="375" y="456" class="s" text-anchor="middle">USB 5 V → VIN</text>
+<path d="M262,218 L240,218" class="c"/>
+<line x1="190" y1="218" x2="204" y2="218" class="c"/><circle cx="206" cy="218" r="2" fill="#fff" class="c"/><circle cx="224" cy="218" r="2" fill="#fff" class="c"/><line x1="226" y1="218" x2="240" y2="218" class="c"/><line x1="202" y1="209" x2="228" y2="209" class="c"/><line x1="215" y1="209" x2="215" y2="201" class="c"/>
+<text x="215" y="197" class="s" text-anchor="middle">BOOT (on the board)</text>
+<path d="M190,218 L100,218" class="c"/>
+<line x1="100" y1="218" x2="100" y2="226" class="g"/><line x1="91" y1="226" x2="109" y2="226" class="g"/><line x1="95" y1="230" x2="105" y2="230" class="g"/><line x1="98" y1="234" x2="102" y2="234" class="g"/>
+<path d="M262,240 L130,240" class="w"/>
+<line x1="130" y1="240" x2="130" y2="253.0" class="c"/><rect x="124" y="253.0" width="12" height="34" fill="#fff" class="c"/><line x1="130" y1="287.0" x2="130" y2="300" class="c"/>
+<text x="117" y="274.0" class="s" text-anchor="end">R5 330 Ω</text>
+<line x1="130" y1="300" x2="130" y2="314.0" class="c"/><path d="M122,314.0 L138,314.0 L130,328.0 Z" fill="#fff" class="c"/><line x1="122" y1="328.0" x2="138" y2="328.0" class="c"/><line x1="130" y1="328.0" x2="130" y2="344" class="c"/><path d="M140,316.0 l8,-6 M143,322.0 l8,-6" class="c"/>
+<line x1="130" y1="344" x2="130" y2="352" class="g"/><line x1="121" y1="352" x2="139" y2="352" class="g"/><line x1="125" y1="356" x2="135" y2="356" class="g"/><line x1="128" y1="360" x2="132" y2="360" class="g"/>
+<text x="130" y="380" class="s" text-anchor="middle">D1 Wi-Fi (blue, on the board)</text>
+<path d="M262,262 L215,262" class="w"/>
+<line x1="215" y1="262" x2="215" y2="275.0" class="c"/><rect x="209" y="275.0" width="12" height="34" fill="#fff" class="c"/><line x1="215" y1="309.0" x2="215" y2="322" class="c"/>
+<text x="202" y="296.0" class="s" text-anchor="end">R6 330 Ω</text>
+<line x1="215" y1="322" x2="215" y2="336.0" class="c"/><path d="M207,336.0 L223,336.0 L215,350.0 Z" fill="#fff" class="c"/><line x1="207" y1="350.0" x2="223" y2="350.0" class="c"/><line x1="215" y1="350.0" x2="215" y2="366" class="c"/><path d="M225,338.0 l8,-6 M228,344.0 l8,-6" class="c"/>
+<line x1="215" y1="366" x2="215" y2="374" class="g"/><line x1="206" y1="374" x2="224" y2="374" class="g"/><line x1="210" y1="378" x2="220" y2="378" class="g"/><line x1="213" y1="382" x2="217" y2="382" class="g"/>
+<text x="215" y="402" class="s" text-anchor="middle">D2 status (green)</text>
+<path d="M488,152 L510,152" class="p"/>
+<line x1="510" y1="152" x2="510" y2="142" class="p"/><line x1="502" y1="142" x2="518" y2="142" class="p"/>
+<text x="510" y="137" class="s" text-anchor="middle">+5 V</text>
+<path d="M488,196 L510,196" class="g"/>
+<line x1="510" y1="196" x2="510" y2="204" class="g"/><line x1="501" y1="204" x2="519" y2="204" class="g"/><line x1="505" y1="208" x2="515" y2="208" class="g"/><line x1="508" y1="212" x2="512" y2="212" class="g"/>
+<rect x="620" y="176" width="150" height="264" rx="6" class="bm"/>
+<text x="695.0" y="194" class="h" text-anchor="middle">U1 74HCT245</text>
+<text x="695.0" y="207" class="s" text-anchor="middle">buffer, VCC 5 V</text>
+<line x1="602" y1="218" x2="620" y2="218" class="c"/>
+<text x="626" y="222" text-anchor="start">DIR</text>
+<text x="617" y="215" class="pn" text-anchor="end">1</text>
+<line x1="602" y1="240" x2="620" y2="240" class="c"/>
+<text x="626" y="244" text-anchor="start">A1</text>
+<text x="617" y="237" class="pn" text-anchor="end">2</text>
+<line x1="602" y1="262" x2="620" y2="262" class="c"/>
+<text x="626" y="266" text-anchor="start">A2</text>
+<text x="617" y="259" class="pn" text-anchor="end">3</text>
+<line x1="602" y1="284" x2="620" y2="284" class="c"/>
+<text x="626" y="288" text-anchor="start">A3</text>
+<text x="617" y="281" class="pn" text-anchor="end">4</text>
+<line x1="602" y1="306" x2="620" y2="306" class="c"/>
+<text x="626" y="310" text-anchor="start">A4</text>
+<text x="617" y="303" class="pn" text-anchor="end">5</text>
+<line x1="602" y1="328" x2="620" y2="328" class="c"/>
+<text x="626" y="332" text-anchor="start">A5</text>
+<text x="617" y="325" class="pn" text-anchor="end">6</text>
+<line x1="602" y1="350" x2="620" y2="350" class="c"/>
+<text x="626" y="354" text-anchor="start">A6</text>
+<text x="617" y="347" class="pn" text-anchor="end">7</text>
+<line x1="602" y1="372" x2="620" y2="372" class="c"/>
+<text x="626" y="376" text-anchor="start">A7</text>
+<text x="617" y="369" class="pn" text-anchor="end">8</text>
+<line x1="602" y1="394" x2="620" y2="394" class="c"/>
+<text x="626" y="398" text-anchor="start">A8</text>
+<text x="617" y="391" class="pn" text-anchor="end">9</text>
+<line x1="602" y1="416" x2="620" y2="416" class="c"/>
+<text x="626" y="420" text-anchor="start">GND</text>
+<text x="617" y="413" class="pn" text-anchor="end">10</text>
+<line x1="770" y1="218" x2="788" y2="218" class="c"/>
+<text x="764" y="222" text-anchor="end">OE</text>
+<text x="773" y="215" class="pn" text-anchor="start">19</text>
+<line x1="770" y1="240" x2="788" y2="240" class="c"/>
+<text x="764" y="244" text-anchor="end">B1</text>
+<text x="773" y="237" class="pn" text-anchor="start">18</text>
+<line x1="770" y1="262" x2="788" y2="262" class="c"/>
+<text x="764" y="266" text-anchor="end">B2</text>
+<text x="773" y="259" class="pn" text-anchor="start">17</text>
+<line x1="770" y1="284" x2="788" y2="284" class="c"/>
+<text x="764" y="288" text-anchor="end">B3</text>
+<text x="773" y="281" class="pn" text-anchor="start">16</text>
+<line x1="770" y1="306" x2="788" y2="306" class="c"/>
+<text x="764" y="310" text-anchor="end">B4</text>
+<text x="773" y="303" class="pn" text-anchor="start">15</text>
+<line x1="770" y1="328" x2="788" y2="328" class="c"/>
+<text x="764" y="332" text-anchor="end">B5</text>
+<text x="773" y="325" class="pn" text-anchor="start">14</text>
+<line x1="770" y1="350" x2="788" y2="350" class="c"/>
+<text x="764" y="354" text-anchor="end">B6</text>
+<text x="773" y="347" class="pn" text-anchor="start">13</text>
+<line x1="770" y1="372" x2="788" y2="372" class="c"/>
+<text x="764" y="376" text-anchor="end">B7</text>
+<text x="773" y="369" class="pn" text-anchor="start">12</text>
+<line x1="770" y1="394" x2="788" y2="394" class="c"/>
+<text x="764" y="398" text-anchor="end">B8</text>
+<text x="773" y="391" class="pn" text-anchor="start">11</text>
+<line x1="770" y1="416" x2="788" y2="416" class="c"/>
+<text x="764" y="420" text-anchor="end">VCC</text>
+<text x="773" y="413" class="pn" text-anchor="start">20</text>
+<path d="M602,218 L585,218" class="p"/>
+<line x1="585" y1="218" x2="585" y2="208" class="p"/><line x1="577" y1="208" x2="593" y2="208" class="p"/>
+<text x="585" y="203" class="s" text-anchor="middle">+5 V</text>
+<path d="M602,372 L585,372 L585,416 L602,416" class="g"/>
+<path d="M602,394 L585,394" class="g"/>
+<circle cx="585" cy="394" r="3.2" class="dot"/>
+<circle cx="585" cy="416" r="3.2" class="dot"/>
+<line x1="585" y1="416" x2="585" y2="424" class="g"/><line x1="576" y1="424" x2="594" y2="424" class="g"/><line x1="580" y1="428" x2="590" y2="428" class="g"/><line x1="583" y1="432" x2="587" y2="432" class="g"/>
+<path d="M788,218 L805,218" class="g"/>
+<line x1="805" y1="218" x2="805" y2="226" class="g"/><line x1="796" y1="226" x2="814" y2="226" class="g"/><line x1="800" y1="230" x2="810" y2="230" class="g"/><line x1="803" y1="234" x2="807" y2="234" class="g"/>
+<path d="M788,416 L870,416" class="p"/>
+<line x1="870" y1="416" x2="870" y2="406" class="p"/><line x1="862" y1="406" x2="878" y2="406" class="p"/>
+<text x="870" y="401" class="s" text-anchor="middle">+5 V</text>
+<circle cx="840" cy="416" r="3.2" class="dot"/>
+<line x1="840" y1="416" x2="840" y2="432.0" class="c"/><line x1="830" y1="432.0" x2="850" y2="432.0" class="c"/><line x1="830" y1="440.0" x2="850" y2="440.0" class="c"/><line x1="840" y1="440.0" x2="840" y2="456" class="c"/>
+<text x="854" y="440.0" class="s" text-anchor="start">C1 100 nF</text>
+<line x1="840" y1="456" x2="840" y2="464" class="g"/><line x1="831" y1="464" x2="849" y2="464" class="g"/><line x1="835" y1="468" x2="845" y2="468" class="g"/><line x1="838" y1="472" x2="842" y2="472" class="g"/>
+<text x="792" y="376" class="s" text-anchor="start">nc</text>
+<text x="792" y="398" class="s" text-anchor="start">nc</text>
+<rect x="930" y="198" width="170" height="242" rx="6" class="bm"/>
+<text x="1015.0" y="216" class="h" text-anchor="middle">LCD module</text>
+<text x="1015.0" y="229" class="s" text-anchor="middle">HD44780, 16x2 … 40x4, 5 V</text>
+<line x1="912" y1="240" x2="930" y2="240" class="c"/>
+<text x="936" y="244" text-anchor="start">RS</text>
+<text x="927" y="237" class="pn" text-anchor="end">4</text>
+<line x1="912" y1="262" x2="930" y2="262" class="c"/>
+<text x="936" y="266" text-anchor="start">E</text>
+<text x="927" y="259" class="pn" text-anchor="end">6</text>
+<line x1="912" y1="284" x2="930" y2="284" class="c"/>
+<text x="936" y="288" text-anchor="start">D4</text>
+<text x="927" y="281" class="pn" text-anchor="end">11</text>
+<line x1="912" y1="306" x2="930" y2="306" class="c"/>
+<text x="936" y="310" text-anchor="start">D5</text>
+<text x="927" y="303" class="pn" text-anchor="end">12</text>
+<line x1="912" y1="328" x2="930" y2="328" class="c"/>
+<text x="936" y="332" text-anchor="start">D6</text>
+<text x="927" y="325" class="pn" text-anchor="end">13</text>
+<line x1="912" y1="350" x2="930" y2="350" class="c"/>
+<text x="936" y="354" text-anchor="start">D7</text>
+<text x="927" y="347" class="pn" text-anchor="end">14</text>
+<line x1="1100" y1="240" x2="1118" y2="240" class="c"/>
+<text x="1094" y="244" text-anchor="end">VDD</text>
+<text x="1103" y="237" class="pn" text-anchor="start">2</text>
+<line x1="1100" y1="284" x2="1118" y2="284" class="c"/>
+<text x="1094" y="288" text-anchor="end">VSS</text>
+<text x="1103" y="281" class="pn" text-anchor="start">1</text>
+<line x1="1100" y1="306" x2="1118" y2="306" class="c"/>
+<text x="1094" y="310" text-anchor="end">RW</text>
+<text x="1103" y="303" class="pn" text-anchor="start">5</text>
+<line x1="1100" y1="350" x2="1118" y2="350" class="c"/>
+<text x="1094" y="354" text-anchor="end">V0</text>
+<text x="1103" y="347" class="pn" text-anchor="start">3</text>
+<line x1="1100" y1="394" x2="1118" y2="394" class="c"/>
+<text x="1094" y="398" text-anchor="end">A</text>
+<text x="1103" y="391" class="pn" text-anchor="start">15</text>
+<line x1="1100" y1="416" x2="1118" y2="416" class="c"/>
+<text x="1094" y="420" text-anchor="end">K</text>
+<text x="1103" y="413" class="pn" text-anchor="start">16</text>
+<path d="M488,240 L602,240" class="w"/>
+<path d="M788,240 L912,240" class="w"/>
+<path d="M488,262 L602,262" class="w"/>
+<path d="M788,262 L912,262" class="w"/>
+<path d="M488,284 L602,284" class="w"/>
+<path d="M788,284 L912,284" class="w"/>
+<path d="M488,306 L602,306" class="w"/>
+<path d="M788,306 L912,306" class="w"/>
+<path d="M488,328 L602,328" class="w"/>
+<path d="M788,328 L912,328" class="w"/>
+<path d="M488,350 L602,350" class="w"/>
+<path d="M788,350 L912,350" class="w"/>
+<text x="1015" y="456" class="s" text-anchor="middle">D0–D3 (7–10) open</text>
+<path d="M1118,240 L1140,240" class="p"/>
+<line x1="1140" y1="240" x2="1140" y2="230" class="p"/><line x1="1132" y1="230" x2="1148" y2="230" class="p"/>
+<text x="1140" y="225" class="s" text-anchor="middle">+5 V</text>
+<path d="M1118,284 L1140,284 L1140,306 L1118,306" class="g"/>
+<circle cx="1140" cy="306" r="3.2" class="dot"/>
+<line x1="1140" y1="306" x2="1140" y2="314" class="g"/><line x1="1131" y1="314" x2="1149" y2="314" class="g"/><line x1="1135" y1="318" x2="1145" y2="318" class="g"/><line x1="1138" y1="322" x2="1142" y2="322" class="g"/>
+<path d="M1118,350 L1216,350" class="c"/>
+<path d="M1216,350 l8,-4 l0,8 Z" class="dot"/>
+<line x1="1230" y1="310" x2="1230" y2="300" class="p"/><line x1="1222" y1="300" x2="1238" y2="300" class="p"/>
+<text x="1230" y="295" class="s" text-anchor="middle">+5 V</text>
+<line x1="1230" y1="310" x2="1230" y2="333.0" class="c"/><rect x="1224" y="333.0" width="12" height="34" fill="#fff" class="c"/><line x1="1230" y1="367.0" x2="1230" y2="390" class="c"/>
+<text x="1240" y="354.0" class="s" text-anchor="start"></text>
+<line x1="1230" y1="390" x2="1230" y2="398" class="g"/><line x1="1221" y1="398" x2="1239" y2="398" class="g"/><line x1="1225" y1="402" x2="1235" y2="402" class="g"/><line x1="1228" y1="406" x2="1232" y2="406" class="g"/>
+<text x="1242" y="354" class="s" text-anchor="start">RV1</text>
+<text x="1242" y="368" class="s" text-anchor="start">10 kΩ</text>
+<line x1="1118" y1="394" x2="1126.0" y2="394" class="c"/><rect x="1126.0" y="388" width="34" height="12" fill="#fff" class="c"/><line x1="1160.0" y1="394" x2="1168" y2="394" class="c"/>
+<text x="1143.0" y="414" class="s" text-anchor="middle">R1 0–47 Ω</text>
+<path d="M1168,394 L1160,394" class="p"/>
+<line x1="1160" y1="394" x2="1160" y2="384" class="p"/><line x1="1152" y1="384" x2="1168" y2="384" class="p"/>
+<text x="1160" y="379" class="s" text-anchor="middle">+5 V</text>
+<path d="M1118,416 L1130,416 L1130,470" class="c"/>
+<line x1="1130" y1="470" x2="1130" y2="484" class="c"/><line x1="1130" y1="484" x2="1118" y2="484" class="c"/><line x1="1130" y1="506" x2="1118" y2="506" class="c"/><line x1="1130" y1="506" x2="1130" y2="520" class="c"/><line x1="1118" y1="480" x2="1118" y2="510" class="c"/><line x1="1113" y1="482" x2="1113" y2="508" class="c"/><line x1="1113" y1="495" x2="1100" y2="495" class="c"/><path d="M1118,495 l6,-4 l0,8 Z" class="dot"/><line x1="1118" y1="495" x2="1130" y2="495" class="c"/><line x1="1130" y1="495" x2="1130" y2="506" class="c"/>
+<text x="1138" y="499" class="s" text-anchor="start">Q1 AO3400</text>
+<line x1="1130" y1="520" x2="1130" y2="528" class="g"/><line x1="1121" y1="528" x2="1139" y2="528" class="g"/><line x1="1125" y1="532" x2="1135" y2="532" class="g"/><line x1="1128" y1="536" x2="1132" y2="536" class="g"/>
+<path d="M488,394 L540,394 L540,600 L1000,600 L1000,495 L1040,495" class="w"/>
+<line x1="1040" y1="495" x2="1053.0" y2="495" class="c"/><rect x="1053.0" y="489" width="34" height="12" fill="#fff" class="c"/><line x1="1087.0" y1="495" x2="1100" y2="495" class="c"/>
+<text x="1070.0" y="485" class="s" text-anchor="middle">R2 100 Ω</text>
+<path d="M1020,495 L1020,505" class="c"/>
+<circle cx="1020" cy="495" r="3.2" class="dot"/>
+<line x1="1020" y1="505" x2="1020" y2="510.0" class="c"/><rect x="1014" y="510.0" width="12" height="34" fill="#fff" class="c"/><line x1="1020" y1="544.0" x2="1020" y2="549" class="c"/>
+<text x="1007" y="531.0" class="s" text-anchor="end">R3 100 kΩ</text>
+<line x1="1020" y1="549" x2="1020" y2="557" class="g"/><line x1="1011" y1="557" x2="1029" y2="557" class="g"/><line x1="1015" y1="561" x2="1025" y2="561" class="g"/><line x1="1018" y1="565" x2="1022" y2="565" class="g"/>
+<path d="M488,416 L520,416 L520,640 L1000,640" class="o"/>
+<line x1="1000" y1="640" x2="1013.0" y2="640" class="c"/><rect x="1013.0" y="634" width="34" height="12" fill="#fff" class="c"/><line x1="1047.0" y1="640" x2="1060" y2="640" class="c"/>
+<text x="1030.0" y="630" class="s" text-anchor="middle">R4 1 kΩ</text>
+<path d="M1060,640 L1200,640 L1200,350" class="o"/>
+<circle cx="1200" cy="350" r="3.2" class="dot"/>
+<circle cx="1100" cy="640" r="3.2" class="dot"/>
+<line x1="1100" y1="640" x2="1100" y2="656.0" class="c"/><line x1="1090" y1="656.0" x2="1110" y2="656.0" class="c"/><line x1="1090" y1="664.0" x2="1110" y2="664.0" class="c"/><line x1="1100" y1="664.0" x2="1100" y2="680" class="c"/>
+<text x="1114" y="664.0" class="s" text-anchor="start">C2 10 µF</text>
+<line x1="1100" y1="680" x2="1100" y2="688" class="g"/><line x1="1091" y1="688" x2="1109" y2="688" class="g"/><line x1="1095" y1="692" x2="1105" y2="692" class="g"/><line x1="1098" y1="696" x2="1102" y2="696" class="g"/>
+<text x="640" y="632" class="s" text-anchor="start">Option: PWM contrast (set the contrast GPIO; leave out RV1)</text>
+<text x="640" y="592" class="s" text-anchor="start">Backlight on/off or PWM dimming</text>
+<rect x="40" y="715" width="1220" height="46" rx="4" class="note"/>
+<text x="50" y="735" class="s" text-anchor="start">Notes: U1 gives 5 V levels to a 5 V LCD; a 3.3 V LCD can be connected directly (no U1). RGB backlight: common anode to +5 V and one Q1/R2/R3 per colour on GPIO16 (red), GPIO17 (green), GPIO18 (blue).</text>
+<text x="50" y="751" class="s" text-anchor="start">40x4 LCDs have a second enable (E2): connect it from a free GPIO through A7/B7 of U1 and set it in the web interface. GPIO numbers are the firmware defaults and can be changed there.</text>
+</svg>

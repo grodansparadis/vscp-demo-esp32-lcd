@@ -1,0 +1,74 @@
+# Prerequisites
+*.d
+
+# Object files
+*.o
+*.ko
+*.obj
+*.elf
+
+# Linker output
+*.ilk
+*.map
+*.exp
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Libraries
+*.lib
+*.a
+*.la
+*.lo
+
+# Shared objects (inc. Windows DLLs)
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+*.hex
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Kernel Module Compile Results
+*.mod*
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
+dkms.conf
+build
+kicad/ble-han-port-if-backups
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md
+
+
+# Local KiCad libraries (large, not part of the project)
+kicad/lib/
+
+# KiCad lock, autosave and backup files
+kicad/~*.lck
+kicad/_autosave-*
+kicad/*.bak
+
+# KiCad local history (KiCad keeps it as its own git repository)
+kicad/.history/
+
+# ESP-IDF
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old

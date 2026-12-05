@@ -5,6 +5,8 @@ Add each change under **Unreleased** when it is made.
 
 ## Unreleased
 
+## v0.0.1 - 2026-12-05
+
 - vscp-firmware 26.12.3 (16bdaba). The display reads the sensor index, zone
   and subzone of measurement events with the vscp-firmware helpers, which
   are fixed for MEASUREZONE/SETVALUEZONE in this version

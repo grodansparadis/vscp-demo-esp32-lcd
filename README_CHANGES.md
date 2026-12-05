@@ -5,6 +5,11 @@ Add each change under **Unreleased** when it is made.
 
 ## Unreleased
 
+- vscp-firmware 26.12.3 (16bdaba). The display reads the sensor index, zone
+  and subzone of measurement events with the vscp-firmware helpers, which
+  are fixed for MEASUREZONE/SETVALUEZONE in this version
+  (grodansparadis/vscp-firmware#20). Existing build folders keep the old
+  vscp-firmware until `idf.py fullclean` (the tag is a CMake cache value).
 - First version. ESP32 firmware for a character LCD (HD44780/WS0010, 8x1 to
   40x4, I2C PCF8574 backpack or 4-bit parallel) that shows VSCP events
   through templates with mustache markers: variables from any event,

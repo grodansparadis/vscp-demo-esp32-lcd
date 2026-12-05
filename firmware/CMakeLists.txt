@@ -20,7 +20,7 @@ set(PROJECT_VER "0.0.1.${BUILD_COUNTER_NEXT}")
 # ---------------------------------------------------------------------------
 include(FetchContent)
 
-set(VSCP_FIRMWARE_GIT_TAG "a56d64f1243214ac820f33ae546cf7a3852f45d5"
+set(VSCP_FIRMWARE_GIT_TAG "16bdaba69909b17d89e32d181f606a2c2d4710d2"
     CACHE STRING "vscp-firmware git tag/branch/commit to fetch")
 
 FetchContent_Declare(

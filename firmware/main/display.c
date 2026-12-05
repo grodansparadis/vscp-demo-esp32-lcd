@@ -406,12 +406,19 @@ make_snap(evsnap_t *v, const vscp_event_t *pev)
   v->meas                         = is_meas_class(v->vclass);
   v->unit                         = 0;
 
+  // The event as a Level I event (the GUID moved out of the data) for the
+  // vscp-firmware helpers
+  vscp_event_t lev = *pev;
+  lev.vscp_class   = v->vclass;
+  lev.pdata        = (uint8_t *) d;
+  lev.sizeData     = size;
+
   switch (v->vclass) {
     case VSCP_CLASS1_MEASUREMENT:
     case VSCP_CLASS1_DATA:
       if (size >= 1) {
-        v->index = d[0] & 0x07;
-        v->unit  = (d[0] >> 3) & 0x03;
+        v->index = vscp_fwhlp_getMeasurementSensorIndex(&lev);
+        v->unit  = VSCP_DATACODING_UNIT(d[0]);
       }
       break;
     case VSCP_CLASS1_MEASUREMENT32:
@@ -419,11 +426,12 @@ make_snap(evsnap_t *v, const vscp_event_t *pev)
       break;
     case VSCP_CLASS1_MEASUREZONE:
     case VSCP_CLASS1_SETVALUEZONE:
+      // Index, zone, subzone and the data coding byte
       if (size >= 4) {
-        v->index   = d[0];
-        v->zone    = d[1];
-        v->subzone = d[2];
-        v->unit    = (d[3] >> 3) & 0x03;
+        v->index   = vscp_fwhlp_getMeasurementSensorIndex(&lev);
+        v->zone    = vscp_fwhlp_getMeasurementZone(&lev);
+        v->subzone = vscp_fwhlp_getMeasurementSubZone(&lev);
+        v->unit    = VSCP_DATACODING_UNIT(d[3]);
       }
       break;
     case VSCP_CLASS2_MEASUREMENT_STR:
@@ -473,12 +481,8 @@ make_snap(evsnap_t *v, const vscp_event_t *pev)
     v->text[n] = '\0';
   }
 
-  vscp_event_t tmp = *pev;
-  tmp.vscp_class   = v->vclass;
-  tmp.pdata        = (uint8_t *) d;
-  tmp.sizeData     = size;
-  double val       = 0;
-  if ((size > 0) && (0 == vscp_fwhlp_getMeasurementAsDouble(&val, &tmp))) {
+  double val = 0;
+  if ((size > 0) && (0 == vscp_fwhlp_getMeasurementAsDouble(&val, &lev))) {
     v->value   = val;
     v->meas_ok = true;
   }

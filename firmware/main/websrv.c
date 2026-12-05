@@ -5814,7 +5814,7 @@ default_get_handler(httpd_req_t *req)
     }
 
     if (httpd_req_get_hdr_value_str(req, "Authorization", buf, buf_len) == ESP_OK) {
-      ESP_LOGD(TAG, "Found header => Authorization: %s", buf);
+      ESP_LOGD(TAG, "Found an Authorization header");
     }
     else {
       ESP_LOGE(TAG, "No auth value received");

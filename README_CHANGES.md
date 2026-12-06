@@ -5,6 +5,8 @@ Add each change under **Unreleased** when it is made.
 
 ## Unreleased
 
+## v0.0.2 - 2026-12-06
+
 - CAN4VSCP: with a CAN transceiver (SN65HVD230 on GPIO23/GPIO19) the node
   is also a Level I node on a CAN4VSCP bus, with nickname discovery. Mode
   Off/On/Auto (Auto: on if a transceiver is found) on the new

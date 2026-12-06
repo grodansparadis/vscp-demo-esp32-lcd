@@ -4,12 +4,12 @@
     "copyright": "(C) Ake Hedman, the VSCP project 2026",
     "level": 1,
     "model": "A",
-    "version": "0.0.1",
-    "changed": "2026-12-05",
+    "version": "0.0.2",
+    "changed": "2026-12-06",
     "buffersize": 512,
     "description": [
       {
-        "en": "A character LCD (HD44780/WS0010, 8x1 to 40x4, I2C or parallel) on an ESP32. It shows screens from a template with mustache markers filled from VSCP events: measurements, other event data, time and node information. Rolling text, big digits, user glyphs and animated images, and alarms that blink the display. Wi-Fi with the VSCP tcp/ip link server and client, UDP, multicast, MQTT, websockets ws1/ws2 and a web interface with a template editor."
+        "en": "A character LCD (HD44780/WS0010, 8x1 to 40x4, I2C or parallel) on an ESP32. It shows screens from a template with mustache markers filled from VSCP events: measurements, other event data, time and node information. Rolling text, big digits, user glyphs and animated images, and alarms that blink the display. Wi-Fi with the VSCP tcp/ip link server and client, UDP, multicast, MQTT, websockets ws1/ws2 and a web interface with a template editor. Optionally also a Level I node on a CAN4VSCP bus."
       }
     ],
     "infourl": [

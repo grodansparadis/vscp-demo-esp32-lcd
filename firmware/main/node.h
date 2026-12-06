@@ -79,6 +79,36 @@ int
 node_post_event(vscp_event_t *pev);
 
 /*!
+  As node_post_event(), and say where the event came from.
+
+  @param pev Event (allocated), owned as with node_post_event()
+  @param from_can true for an event from the CAN bus: it goes to the Level I
+                  firmware of the node (CAN4VSCP). Others go to the Level II
+                  firmware.
+*/
+int
+node_post_event_from(vscp_event_t *pev, bool from_can);
+
+/*!
+  Start the node's Level I firmware on the CAN bus (CAN4VSCP). Call after
+  node_start() when can4vscp_start() returned true.
+
+  The Level I firmware has its own nickname (found with nickname discovery
+  the first time and then saved) and sends its own heartbeat on the bus.
+  It shares the registers and the decision matrix with the Level II
+  firmware, so a register written over CAN is the same register as over
+  tcp/ip.
+*/
+void
+node_start_can(void);
+
+/*!
+  @return The node's nickname on the CAN bus, 0xffff while it has none
+*/
+uint16_t
+node_can_nickname(void);
+
+/*!
   Set the IPv4 address (network byte order) for the capabilities event.
 */
 void

@@ -31,6 +31,16 @@
  * ******************************************************************************
  */
 
+/*
+  vscp-ws1.c - VSCP websocket protocol 1 (text based)
+
+  Protocol code only: it does not use ESP-IDF. It parses the commands and
+  events a client sends on /ws1 and formats the replies. Everything that
+  needs the node (send a reply, check a user, send an event) goes through
+  the vscp_ws1_callback_... functions in callbacks-ws1.c.
+*/
+
+
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>

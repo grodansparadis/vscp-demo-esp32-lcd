@@ -1,3 +1,14 @@
+/*
+  txfilter.c - Transmit filters
+
+  VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  For the UDP, multicast and websocket transports the user can list which
+  events may be sent (by priority, class, type and GUID). This file parses
+  the filter JSON and answers "may this event go out on that interface"
+  (txfilter_allow). The filters are kept in NVS by txfilter_store.c.
+*/
+
 #include "txfilter.h"
 
 #include <stdio.h>

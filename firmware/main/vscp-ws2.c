@@ -31,6 +31,16 @@
  * ******************************************************************************
  */
 
+/*
+  vscp-ws2.c - VSCP websocket protocol 2 (JSON based)
+
+  Protocol code only: it does not use ESP-IDF. It parses the JSON commands
+  and events a client sends on /ws2 and formats the replies. Everything that
+  needs the node goes through the vscp_ws2_callback_... functions in
+  callbacks-ws2.c.
+*/
+
+
 #include "vscp-compiler.h"
 #include "vscp-projdefs.h"
 

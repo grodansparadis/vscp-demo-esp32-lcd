@@ -3,5 +3,6 @@
 | Version | Date | Change |
 | ------- | ---- | ------ |
 | 0.0.1 | 2026-12-05 | First version |
+| 0.0.2 | 2026-12-06 | The LCD board and box, CAN4VSCP, a tour of the code |
 
 [filename](./bottom-copyright.md ':include')

@@ -5,10 +5,9 @@ VSCP display. Other devices send VSCP events (a temperature, a door that
 opens, an alarm) and the display shows them, the way you describe in a
 template.
 
-The data always comes over VSCP. The display is the same idea as
-[Pixelix](https://github.com/BlueAndi/Pixelix), on a cheap text display:
-screens that change by themselves, rolling text, a clock with big digits,
-small pictures and animations, and an alarm screen that blinks.
+The data always comes over VSCP, and a cheap text display does a lot with
+it: screens that change by themselves, rolling text, a clock with big
+digits, small pictures and animations, and an alarm screen that blinks.
 
 [![The I2C version](images/schematic-i2c.svg)](images/schematic-i2c.svg)
 

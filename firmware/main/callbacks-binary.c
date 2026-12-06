@@ -25,6 +25,15 @@
   This file contains callback implementations for the VSCP binary protocol.
 */
 
+/*
+  callbacks-binary.c - The node's side of the VSCP binary protocol (vscp-binary.c)
+
+  The protocol code calls these callbacks to send replies on the websocket
+  (httpd_ws_send_frame on the ESP-IDF HTTP server), check users, send events
+  to the node (handle_incoming_event in main.c) and so on.
+*/
+
+
 /*!
   The abstraction of the binary interface is defined in vscp-binary.h and vscp-binary.c
   This file moves the abstraction into the real world on a real device.

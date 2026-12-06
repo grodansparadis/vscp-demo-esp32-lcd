@@ -1,3 +1,13 @@
+/*
+  txfilter_store.c - Keeps the transmit filters (txfilter.c) in NVS
+
+  VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  The filters are saved as one JSON blob in the NVS namespace "config". The
+  active filters are kept in RAM and protected by a spinlock (portMUX), as
+  the transports read them from their own tasks.
+*/
+
 #include "txfilter_store.h"
 
 #include <stdio.h>

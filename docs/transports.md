@@ -13,6 +13,7 @@ not passed on to the other transports.
 | [Multicast](#multicast) | Off | UDP 9598, `224.0.23.158` | Events from all VSCP nodes on the local network |
 | [UDP](#udp) | Off | UDP 33333 | Events sent to the node |
 | [Websockets](#websockets) | Off | TCP 8884 | `/ws1` (text) and `/ws2` (JSON), for web pages |
+| [CAN4VSCP](#can4vscp) | Auto | CAN 125 kbit/s | A CAN4VSCP bus, if a CAN transceiver is mounted |
 
 ## VSCP link server
 
@@ -85,6 +86,13 @@ Encrypted with the security key by default.
 The VSCP websocket protocols `/ws1` and `/ws2` on port 8884 (or on the web
 server's port), with the login `vscp` / `secret`. A web page can send events
 to the display and see the events it sends.
+
+## CAN4VSCP
+
+VSCP Level I events on a CAN bus, with a CAN transceiver (SN65HVD230) on
+GPIO23/GPIO19. On the bus the node is a Level I node with its own nickname.
+Events from the bus are not passed on to the network, nor network events to
+the bus. See [The LCD board](board.md#can4vscp-in-the-firmware).
 
 ## Outgoing event filters
 

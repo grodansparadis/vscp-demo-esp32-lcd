@@ -8,6 +8,9 @@ of two ways:
 - **Parallel**: six GPIOs, 4-bit mode, write only. Faster, and gives
   PWM/RGB backlight and PWM contrast.
 
+There is also a ready [board with CAN4VSCP and a box](board.md) for 16x2
+and 20x4 LCDs.
+
 All pins are settings (**Configuration → Display hardware**); the
 schematics show the defaults. The firmware runs without a display too
 (interface *None*): the web interface shows what the display would show.

@@ -23,6 +23,15 @@
   SOFTWARE.
 */
 
+/*
+  callbacks-ws2.c - The node's side of the VSCP websocket protocol 2 (vscp-ws2.c)
+
+  The protocol code calls these callbacks to send replies on the websocket
+  (httpd_ws_send_frame on the ESP-IDF HTTP server), check users, send events
+  to the node (handle_incoming_event in main.c) and so on.
+*/
+
+
 // ESP-IDF specific callbacks for the ws2 websocket protocol (vscp-ws2.c)
 
 #include <stdio.h>

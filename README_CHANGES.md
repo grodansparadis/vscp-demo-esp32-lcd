@@ -5,6 +5,23 @@ Add each change under **Unreleased** when it is made.
 
 ## Unreleased
 
+- CAN4VSCP: with a CAN transceiver (SN65HVD230 on GPIO23/GPIO19) the node
+  is also a Level I node on a CAN4VSCP bus, with nickname discovery. Mode
+  Off/On/Auto (Auto: on if a transceiver is found) on the new
+  Configuration → CAN4VSCP page; state and counters on the information
+  page. The node's register blob is version 2 (CAN nickname); version 1
+  blobs are kept.
+- Hardware: KiCad 10 projects for a board on the back of a 16x2 or 20x4
+  LCD with ESP32, CAN4VSCP (RJ-45, powered from the bus), USB-C
+  (`hardware/kicad`), made by scripts (`hardware/tools`) and routed with Freerouting. Gerbers,
+  BOM and part positions are made by `hardware/tools/export.sh`. Not yet
+  built and tested.
+- A 3D printed box for both boards, with a desk stand (`hardware/box`).
+- Comments for newcomers to ESP-IDF in the source files and a code tour
+  (`docs/code-tour.md`).
+- No more references to other projects in the documentation; the README
+  links to the full documentation.
+
 ## v0.0.1 - 2026-12-05
 
 - vscp-firmware 26.12.3 (16bdaba). The display reads the sensor index, zone

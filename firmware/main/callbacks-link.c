@@ -34,6 +34,17 @@
  * ******************************************************************************
  */
 
+/*
+  callbacks-link.c - The node's side of the tcp/ip link protocol
+
+  vscp-firmware's link protocol parser (vscp-link-protocol.c) knows the
+  commands but not the node. It calls these vscp_link_callback_...
+  functions to write to the client's socket, check the user and password,
+  send an event (to handle_incoming_event in main.c), get events from the
+  client's queue and so on. The context (vscp_link_ctx_t) is per client.
+*/
+
+
 #include "vscp-compiler.h"
 #include "vscp-projdefs.h"
 

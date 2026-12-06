@@ -1,0 +1,8 @@
+# KiCad local files
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*
+*.lck
+# FreeCAD
+__pycache__/

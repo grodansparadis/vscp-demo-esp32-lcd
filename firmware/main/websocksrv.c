@@ -1,7 +1,22 @@
 /*
-  File: websocksrv.h
+  websocksrv.c - VSCP websocket server (ws1 and ws2)
 
   VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  Websockets run on the same ESP-IDF HTTP server as the web interface
+  (websrv.c): the URLs /ws1 and /ws2 are registered as websocket handlers.
+
+    /ws1   VSCP websocket protocol 1 (text commands, vscp-ws1.c)
+    /ws2   VSCP websocket protocol 2 (JSON, vscp-ws2.c)
+
+  The protocol code (vscp-ws1.c, vscp-ws2.c, vscp-binary.c) is not tied to
+  ESP-IDF; it calls back into callbacks-ws1.c, callbacks-ws2.c and
+  callbacks-binary.c to send replies, check users and so on.
+
+  wss_send_event_task takes events from tr_websockets.event_queue and sends
+  them to every open websocket client that wants them, with
+  httpd_ws_send_frame_async(). keep-alive.c pings the clients and closes
+  the ones that do not answer.
 
   This file is part of the VSCP (https://www.vscp.org)
 

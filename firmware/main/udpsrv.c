@@ -1,7 +1,21 @@
 /*
-  File: udpsrv.c
+  udpsrv.c - VSCP over UDP
 
   VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  Sends and receives VSCP events in UDP frames (the VSCP binary frame
+  format, optionally AES encrypted). Uses plain BSD sockets: lwIP, the
+  TCP/IP stack in ESP-IDF, has the usual socket(), sendto(), recvfrom().
+
+  udp_start() starts up to two tasks:
+    udpsrv_rx_task  waits for frames on the receive port, checks them
+                    (encryption, allowed senders) and gives the events to
+                    handle_incoming_event() in main.c
+    udpsrv_tx_task  takes events from tr_udp.event_queue and sends them to
+                    the configured address (default broadcast
+                    255.255.255.255, port 33333)
+
+  Test from a PC:  nc -u -l -p 33333   (to see what the node sends)
 
   This file is part of the VSCP (https://www.vscp.org)
 
@@ -25,21 +39,6 @@
   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
-
-  UDP send: echo "Hello from PC" | nc -w1 -u 192.168.1.112 33333
-  UDP receive: echo "Hello from PC" | nc -w1 -u 192.168.1.112 33333
-
-  UDP client: nc -u 192.168.1.112 33333
-  UDP server: nc -u -l 192.168.1.112 -p 33333
-
-  Config
-  ------
-  Enable
-  ip-address for server
-  port
-  Encryption
-  Encryption key
-  Valid client ip's
 */
 
 #include "esp_event.h"

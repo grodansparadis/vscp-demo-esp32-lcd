@@ -1,7 +1,20 @@
 /*
-  File: tcpsrv.c
+  tcpsrv.c - VSCP tcp/ip link protocol server
 
   VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  A text protocol on TCP port 9598, used by VSCP Works, the VSCP daemon and
+  telnet: "user admin", "pass secret", "send ...", "retr", "rcvloop", ...
+
+  tcpsrv_task (started in app_main) listens on the port. For each client
+  that connects it starts a client_task with its own context. The client
+  task reads lines from the socket and gives them to vscp_link_parser()
+  (vscp-firmware, vscp-link-protocol.c), which calls back into
+  callbacks-link.c to do the work. Between reads it calls
+  vscp_link_idle_worker(), which sends the events waiting in the client's
+  queue (tr_tcpsrv[i]) when the client is in receive loop.
+
+  With "Use TLS" on, the connection is wrapped in TLS (tcpsrv_tls.c).
 
   This file is part of the VSCP (https://www.vscp.org)
 
@@ -25,15 +38,6 @@
   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
-
-  Config
-  ------
-  Enable (yes)
-  ip-address for server
-  port (9598)
-  Valid client ip's (all)
-  Username (admin)
-  Password (secret)
 */
 
 #include "esp_event.h"

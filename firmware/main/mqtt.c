@@ -1,16 +1,28 @@
 /*
+  mqtt.c - MQTT transport
+
   VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
 
-  MQTT SSL/TLS Client Module
+  Sends the node's events to an MQTT broker and takes events from it, using
+  the ESP-IDF MQTT client (esp_mqtt_client_..., component espressif/mqtt).
+  Supports mqtt:// and mqtts:// (TLS with a CA certificate, and optionally a
+  client certificate and key).
 
-  This module implements MQTT client functionality for the VSCP smart meter interface,
-  supporting both standard MQTT and secure MQTT over TLS/SSL. It handles:
-  - MQTT broker connection with configurable credentials
-  - Publishing VSCP events as JSON payloads
-  - Topic name template substitution (mustache-style tags)
-  - TLS/SSL encryption with CA and client certificate authentication
-  - Connection statistics and error tracking
-  - Event logging via MQTT
+  mqtt_start() starts the client and two tasks:
+    mqtt_task_tx  takes events from tr_mqtt.event_queue (put there by
+                  dispatch_event_to_transports in main.c) and publishes them
+                  as JSON on the publish topics
+    mqtt_task_rx  takes the messages that the MQTT event handler got on the
+                  subscribe topics, makes VSCP events of them and gives them
+                  to handle_incoming_event()
+
+  The MQTT client calls mqtt_event_handler() (in its own task) when it
+  connects, disconnects or gets a message. Keep that function short.
+
+  Topics can hold mustache style tags, for example {{guid}} or {{class}},
+  which are replaced for each event (see the MQTT page in the docs).
+
+  This file is part of the VSCP (https://www.vscp.org)
 
   The MIT License (MIT)
   Copyright (C) 2022-2026 Ake Hedman, the VSCP project <info@vscp.org>

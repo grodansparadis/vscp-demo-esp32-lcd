@@ -27,6 +27,7 @@ idf_component_register(SRCS "main.c"
                             "callbacks-binary.c"
                             "txfilter.c"
                             "txfilter_store.c"
+                            "can4vscp.c"
                             "${VSCP_SRC}/vscp-link-protocol.c"
                             "${VSCP_SRC}/vscp-firmware-helper.c"
                             "${VSCP_SRC}/vscp-firmware-level2.c"
@@ -41,6 +42,8 @@ idf_component_register(SRCS "main.c"
                     INCLUDE_DIRS "."
                                  "${VSCP_SRC}"
                     REQUIRES mbedtls
+                             esp_driver_twai
+                             esp_driver_gpio
                              spi_flash
                              esp_partition
                              app_update

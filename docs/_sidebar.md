@@ -2,6 +2,7 @@
 * [What is VSCP](./vscp.md)
 * [Getting started](./getting-started.md)
 * [Hardware](./hardware.md)
+* [The LCD board and box](./board.md)
 * Using the display
   * [Web interface](./web-interface.md)
   * [Templates](./templates.md)
@@ -11,4 +12,5 @@
 * Reference
   * [VSCP node: registers, DM, events](./vscp-node.md)
   * [HTTP API](./http-api.md)
+  * [A tour of the code](./code-tour.md)
 * [Document history](./history.md)

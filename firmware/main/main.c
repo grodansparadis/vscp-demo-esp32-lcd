@@ -1,19 +1,52 @@
 /*
-  File: main.c
+  main.c - Start up of the VSCP LCD display, and the glue between its parts
 
-  VSCP LCD display
+  VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
 
-  Main application entry point and system initialization for ESP32-C3 based
-  VSCP smart meter interface with WiFi connectivity. This module handles:
+  New to ESP-IDF? Start here, then read docs/code-tour.md.
 
-  - System initialization and boot sequence
-  - NVS (Non-Volatile Storage) configuration management
-  - WiFi provisioning (BLE or SoftAP based)
-  - Event distribution to the network transports
-  - Network service initialization (MQTT, TCP, UDP, Multicast, WebSockets)
-  - Web server for configuration interface
-  - Event handling for WiFi and provisioning events
-  - Main application loop for message distribution
+  An ESP-IDF program has no main(). The ESP-IDF start up code sets up the
+  chip, starts FreeRTOS (the small real-time operating system that ESP-IDF
+  is built on) and then calls app_main() below in a task of its own. From
+  there we start everything else. Most parts of this program are FreeRTOS
+  tasks: functions that run "at the same time", each with its own stack,
+  started with xTaskCreate(). They talk to each other through FreeRTOS
+  queues (xQueueSend / xQueueReceive), which are thread safe.
+
+  What app_main() does, in order:
+
+    1. GPIO: the two status LEDs and the button (espressif/button component)
+    2. NVS ("non-volatile storage", a key/value store in a flash partition):
+       all settings are read into g_persistent (initPersistentStorage)
+    3. The display (display.c, lcd.c) and the VSCP node (node.c), and the
+       CAN4VSCP bus if the board has a CAN transceiver (can4vscp.c)
+    4. The network stack (esp_netif + lwIP) and the default event loop.
+       ESP-IDF reports Wi-Fi and IP changes as "events" on that loop;
+       event_handler() below gets them.
+    5. Wi-Fi: if the node has no Wi-Fi credentials it starts provisioning
+       (the ESP "network_provisioning" component: the phone app gives it
+       SSID and password over BLE or a temporary access point)
+    6. Waits until it has an IP address, starts SNTP (clock), the web
+       server (websrv.c) and the network transports
+
+  How a VSCP event moves through the program:
+
+    In:  a transport (tcp/ip link, MQTT, UDP, multicast, websocket, CAN)
+         receives an event and calls handle_incoming_event(). It goes to
+         the display (display_feed_event) and to the VSCP node.
+    Out: the node calls dispatch_event_to_transports(), which puts a copy
+         of the event on the queue of each enabled transport. Each transport
+         has its own task that takes events from its queue and sends them.
+
+  Every event copy is allocated (vscp_fwhlp_mkEventCopy) and must be freed
+  by whoever takes it from a queue (vscp_fwhlp_deleteEvent).
+
+  The settings (g_persistent, main.h) are read once at start up. The web
+  pages change them in NVS and in g_persistent; some need a restart.
+
+  ESP_LOGI/W/E/D print to the serial port ("idf.py monitor"). ESP_ERROR_CHECK
+  stops the program (prints the error and restarts) if a call fails: it is
+  used where the program can not go on without that call.
 
   This file is part of the VSCP (https://www.vscp.org)
 
@@ -99,6 +132,7 @@
 #include "txfilter_store.h"
 #include "mqtt.h"
 #include "node.h"
+#include "can4vscp.h"
 #include "display.h"
 
 #include "main.h"
@@ -207,6 +241,10 @@ node_persistent_config_t g_persistent = {
   .udpUrl      = DEFAULT_UDP_URL,
   .udpPort     = DEFAULT_UDP_PORT,
   .bUdpEncrypt = DEFAULT_UDP_ENCRYPTION,
+
+  .canMode  = DEFAULT_CAN_MODE,
+  .canTxPin = DEFAULT_CAN_TX_PIN,
+  .canRxPin = DEFAULT_CAN_RX_PIN,
 
   // Websocket server protocol
   .enableWebsock = DEFAULT_WEBSOCKETS_ENABLE,
@@ -473,12 +511,13 @@ handle_incoming_event(const vscp_event_t *pev, dev_channel_t channel)
   display_feed_event(pev);
 
   // The VSCP node: protocol events (register read/write, ...) and the
-  // decision matrix. The node task owns the copy.
+  // decision matrix. The node task owns the copy. Events from the CAN bus
+  // go to the node's Level I firmware, the others to its Level II firmware.
   vscp_event_t *pnew = vscp_fwhlp_mkEventCopy(pev);
   if (NULL == pnew) {
     return VSCP_ERROR_MEMORY;
   }
-  if (VSCP_ERROR_SUCCESS != node_post_event(pnew)) {
+  if (VSCP_ERROR_SUCCESS != node_post_event_from(pnew, CH_CAN == channel)) {
     vscp_fwhlp_deleteEvent(&pnew);
     return VSCP_ERROR_FIFO_FULL;
   }
@@ -1197,6 +1236,11 @@ initPersistentStorage(void)
                          DEFAULT_UDP_ENCRYPTION,
                          TAG,
                          "%d");
+
+  // CAN4VSCP
+  NVS_GET_OR_SET_DEFAULT(u8, nvs_get_u8, nvs_set_u8, g_nvsHandle, "canMode", g_persistent.canMode, DEFAULT_CAN_MODE, TAG, "%d");
+  NVS_GET_OR_SET_DEFAULT(u8, nvs_get_u8, nvs_set_u8, g_nvsHandle, "canTxPin", g_persistent.canTxPin, DEFAULT_CAN_TX_PIN, TAG, "%d");
+  NVS_GET_OR_SET_DEFAULT(u8, nvs_get_u8, nvs_set_u8, g_nvsHandle, "canRxPin", g_persistent.canRxPin, DEFAULT_CAN_RX_PIN, TAG, "%d");
 
   // * * * Websockets server configuration * * *
 
@@ -1988,18 +2032,18 @@ led_indicator_init(led_indicator_handle_t *handle, int gpio_num)
 /**
  * @brief Main application entry point
  *
- * Initializes all system components and enters the main event loop:
+ * Called by ESP-IDF, in its "main" task, after the chip and FreeRTOS have
+ * started. It starts everything, then only sleeps: the work is done in the
+ * tasks it started.
  *
- * 1. NVS Flash: Initialize non-volatile storage for configuration
- * 2. Networking: Initialize TCP/IP stack and event loop
- * 3. GPIO: Configure status LEDs (connected, active)
- * 4. Message Queues: Create FreeRTOS event queues for the network transports
- * 5. WiFi: Register event handlers and initialize WiFi subsystem
- * 6. Provisioning: Handle initial WiFi setup (BLE or SoftAP based)
- * 7. Configuration: Load persistent settings from NVS
- * 8. Web Server: Start HTTP configuration interface
- * 9. Network Services: Start TCP server for VSCP link protocol
- * 10. Main Loop: Idle loop
+ *  1. Task watchdog, status LEDs and the button
+ *  2. NVS: settings into g_persistent, transmit filters
+ *  3. Display, VSCP node, CAN4VSCP (if a CAN transceiver is mounted)
+ *  4. TCP/IP stack (esp_netif) and the default event loop
+ *  5. Queues of the network transports
+ *  6. Wi-Fi, with provisioning if the node has no Wi-Fi credentials yet
+ *  7. Waits for an IP address, then SNTP time
+ *  8. Web server, VSCP link client and server, MQTT, UDP, multicast
  *
  * Events produced by the node are sent to all enabled transport mechanisms
  * (TCP, MQTT, UDP, etc.) with dispatch_event_to_transports().
@@ -2107,6 +2151,13 @@ app_main(void)
   // The VSCP node (registers, decision matrix, heartbeat, capabilities). It
   // gives its saved registers (brightness, colour, ...) to the display.
   node_start(g_persistent.guid);
+
+  // CAN4VSCP (can4vscp.c): the node is also a Level I node on a CAN bus,
+  // if the board has a CAN transceiver. Started before Wi-Fi, so a display
+  // on a CAN bus works without any network.
+  if (can4vscp_start()) {
+    node_start_can();
+  }
 
   // ============================================================================
   //                      Network Stack Initialization

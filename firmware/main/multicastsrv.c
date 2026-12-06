@@ -1,5 +1,18 @@
 /*
-  VSCP Multicast support
+  multicastsrv.c - VSCP over UDP multicast
+
+  VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  Like udpsrv.c, but on the VSCP multicast group (default 224.0.23.158,
+  port 9598). The node joins the group (IP_ADD_MEMBERSHIP) and receives
+  what other nodes send there; it sends its own events to the group.
+
+  multicast_start() starts two tasks:
+    multicast_rx_task  receives frames and gives the events to
+                       handle_incoming_event() in main.c
+    multicast_tx_task  takes events from tr_multicast.event_queue and sends
+                       them (only those the transmit filter allows,
+                       txfilter.c)
 
   This file is part of the VSCP (https://www.vscp.org)
 

@@ -8,12 +8,25 @@
   sends heartbeats and capabilities and runs the decision matrix. The user
   registers control the display (display.h).
 
+  With CAN4VSCP (can4vscp.h) the same task also runs a second copy of the
+  firmware, as a Level I node on the CAN bus. A Level I node is known by a
+  one byte nickname instead of the GUID; it finds a free one by itself
+  ("nickname discovery") and keeps it. The two copies share the registers,
+  the decision matrix and the display: only their events go different
+  ways (tcp/ip transports or the CAN bus).
+
+  vscp-firmware is "callback" based: it is a library that never touches the
+  hardware. It calls the functions in s_fw_ops (cb_...) when it needs to
+  send an event, read a register, know the time and so on. vscp_frmw2_work()
+  is called often, with an event or with NULL, to drive it.
+
   This file is part of the VSCP (https://www.vscp.org)
 
   The MIT License (MIT)
   Copyright (C) 2026 Ake Hedman, the VSCP project <info@vscp.org>
 */
 
+#include <stddef.h>
 #include <string.h>
 #include <sys/time.h>
 
@@ -35,6 +48,7 @@
 #include <vscp-type.h>
 #include <vscp.h>
 
+#include "can4vscp.h"
 #include "display.h"
 #include "main.h"
 #include "node.h"
@@ -49,7 +63,7 @@ static const char *TAG = "node";
 
 #define NVS_NAMESPACE "node"
 #define NVS_KEY_REGS  "regs"
-#define REGS_VERSION  1
+#define REGS_VERSION  2 // 1 had no can_nickname
 
 #define MDF_URL "eurosource.se/esp32lcd_0.json" // At most 32 characters
 
@@ -66,11 +80,20 @@ typedef struct {
   uint8_t user_id[5];
   uint16_t nickname;
   uint8_t dm[NODE_DM_ROWS * NODE_DM_ROW_SIZE];
+  uint16_t can_nickname; // Nickname on the CAN bus, 0xffff = find one
 } node_regs_t;
+
+// What the node queue holds: an event and where it came from
+typedef struct {
+  vscp_event_t *pev;
+  bool from_can;
+} node_msg_t;
 
 static node_regs_t s_regs;
 static QueueHandle_t s_queue;
-static vscp_frmw2_firmware_context_t s_fw;
+static vscp_frmw2_firmware_context_t s_fw;  // Level II: tcp/ip transports
+static vscp_frmw2_firmware_context_t s_fw1; // Level I: CAN bus (CAN4VSCP)
+static volatile bool s_can;                 // s_fw1 runs
 static bool s_save_pending;
 static uint32_t s_save_time;
 static volatile bool s_restart;
@@ -111,6 +134,7 @@ regs_defaults(void)
   s_regs.contrast                         = 40;
   s_regs.button_code                      = 1;
   s_regs.nickname                         = NODE_DEFAULT_NICKNAME;
+  s_regs.can_nickname                     = 0xffff;
 }
 
 static void
@@ -122,6 +146,12 @@ regs_load(void)
     esp_err_t rv = nvs_get_blob(h, NVS_KEY_REGS, &s_regs, &size);
     nvs_close(h);
     if ((ESP_OK == rv) && (sizeof(s_regs) == size) && (REGS_VERSION == s_regs.version)) {
+      return;
+    }
+    // Saved by version 1, which ended before can_nickname: keep it
+    if ((ESP_OK == rv) && (offsetof(node_regs_t, can_nickname) == size) && (1 == s_regs.version)) {
+      s_regs.version      = REGS_VERSION;
+      s_regs.can_nickname = 0xffff;
       return;
     }
   }
@@ -159,6 +189,9 @@ regs_apply(void)
   s_fw.subzone  = s_regs.subzone;
   s_fw.nickname = s_regs.nickname;
   memcpy(s_fw.userId, s_regs.user_id, sizeof(s_fw.userId));
+  s_fw1.zone    = s_regs.zone;
+  s_fw1.subzone = s_regs.subzone;
+  memcpy(s_fw1.userId, s_regs.user_id, sizeof(s_fw1.userId));
   display_set_zone(s_regs.zone, s_regs.subzone);
   display_set_control(s_regs.control);
   display_set_brightness(s_regs.brightness);
@@ -170,19 +203,36 @@ regs_apply(void)
 //                                  Events
 // ----------------------------------------------------------------------------
 
+// Send an event of the node itself with one of the firmware copies
 static int
-send_event(uint16_t vscp_class, uint16_t vscp_type, const uint8_t *pdata, uint8_t size)
+send_event_ctx(vscp_frmw2_firmware_context_t *pctx,
+               uint16_t vscp_class,
+               uint16_t vscp_type,
+               const uint8_t *pdata,
+               uint8_t size)
 {
   vscp_event_t ev;
   memset(&ev, 0, sizeof(ev));
-  if (VSCP_ERROR_SUCCESS != vscp_frmw2_setup_event(&s_fw, &ev, size)) {
+  if (VSCP_ERROR_SUCCESS != vscp_frmw2_setup_event(pctx, &ev, size)) {
     return VSCP_ERROR_MEMORY;
   }
   ev.vscp_class = vscp_class;
   ev.vscp_type  = vscp_type;
   memcpy(ev.pdata, pdata, size);
-  int rv = s_fw.ops->send_event(&s_fw, &ev);
+  int rv = pctx->ops->send_event(pctx, &ev);
   free(ev.pdata);
+  return rv;
+}
+
+// Send an event of the node on all transports: tcp/ip and, once the node
+// has a nickname there, the CAN bus.
+static int
+send_event(uint16_t vscp_class, uint16_t vscp_type, const uint8_t *pdata, uint8_t size)
+{
+  int rv = send_event_ctx(&s_fw, vscp_class, vscp_type, pdata, size);
+  if (s_can && (FRMW2_STATE_ACTIVE == s_fw1.state)) {
+    send_event_ctx(&s_fw1, vscp_class, vscp_type, pdata, size);
+  }
   return rv;
 }
 
@@ -207,6 +257,11 @@ cb_send_event(vscp_frmw2_firmware_context_t *pctx, vscp_event_t *pev)
 {
   if (NULL == pev) {
     return VSCP_ERROR_INVALID_POINTER;
+  }
+  if (&s_fw1 == pctx) {
+    // Level I firmware: on the CAN bus, from our nickname (0xff while we
+    // are still looking for one, as the specification says)
+    return can4vscp_send(pev, (uint8_t) (pctx->nickname & 0xff));
   }
   return dispatch_event_to_transports(pev); // Copied by each transport
 }
@@ -360,11 +415,11 @@ cb_write_reg(vscp_frmw2_firmware_context_t *pctx, uint16_t page, uint32_t reg, u
   }
   switch (reg) {
     case NODE_REG_ZONE:
-      s_regs.zone = pctx->zone = val;
+      s_regs.zone = s_fw.zone = s_fw1.zone = val; // Both firmware copies
       display_set_zone(s_regs.zone, s_regs.subzone);
       break;
     case NODE_REG_SUBZONE:
-      s_regs.subzone = pctx->subzone = val;
+      s_regs.subzone = s_fw.subzone = s_fw1.subzone = val;
       display_set_zone(s_regs.zone, s_regs.subzone);
       break;
     case NODE_REG_CONTROL:
@@ -421,10 +476,20 @@ cb_stdreg_change(vscp_frmw2_firmware_context_t *pctx, uint32_t stdreg)
 {
   if (VSCP_STD_REGISTER_USER_ID == stdreg) {
     memcpy(s_regs.user_id, pctx->userId, sizeof(s_regs.user_id));
+    // Same user id in both firmware copies
+    memcpy(s_fw.userId, s_regs.user_id, sizeof(s_fw.userId));
+    memcpy(s_fw1.userId, s_regs.user_id, sizeof(s_fw1.userId));
     regs_changed();
   }
   else if ((VSCP_STD_REGISTER_NICKNAME_ID_LSB == stdreg) || (VSCP_STD_REGISTER_NICKNAME_ID_MSB == stdreg)) {
-    s_regs.nickname = pctx->nickname;
+    // Each firmware copy has its own nickname
+    if (&s_fw1 == pctx) {
+      s_regs.can_nickname = pctx->nickname;
+      ESP_LOGI(TAG, "CAN4VSCP nickname 0x%02X", pctx->nickname);
+    }
+    else {
+      s_regs.nickname = pctx->nickname;
+    }
     regs_changed();
   }
   return VSCP_ERROR_SUCCESS;
@@ -434,6 +499,9 @@ static int
 cb_restore_defaults(vscp_frmw2_firmware_context_t *pctx)
 {
   regs_defaults();
+  if (s_can) {
+    s_regs.can_nickname = s_fw1.nickname; // Keep the nickname on the bus
+  }
   regs_apply();
   regs_changed();
   return VSCP_ERROR_SUCCESS;
@@ -490,13 +558,30 @@ node_task(void *arg)
       memcpy(s_fw.ipaddr, &ip, 4);
     }
 
-    vscp_event_t *pev = NULL;
-    if (pdTRUE == xQueueReceive(s_queue, &pev, pdMS_TO_TICKS(LOOP_MS))) {
-      vscp_frmw2_work(&s_fw, pev);
-      vscp_fwhlp_deleteEvent(&pev);
+    // Wait at most LOOP_MS for an event. Without one, the firmware still
+    // gets called (with NULL) for its timers: heartbeat, capabilities and
+    // nickname discovery.
+    node_msg_t msg = { 0 };
+    if (pdTRUE == xQueueReceive(s_queue, &msg, pdMS_TO_TICKS(LOOP_MS))) {
+      if (msg.from_can) {
+        if (s_can) {
+          vscp_frmw2_work(&s_fw1, msg.pev);
+        }
+        vscp_frmw2_work(&s_fw, NULL);
+      }
+      else {
+        vscp_frmw2_work(&s_fw, msg.pev);
+        if (s_can) {
+          vscp_frmw2_work(&s_fw1, NULL);
+        }
+      }
+      vscp_fwhlp_deleteEvent(&msg.pev);
     }
     else {
-      vscp_frmw2_work(&s_fw, NULL); // Heartbeat and capabilities
+      vscp_frmw2_work(&s_fw, NULL);
+      if (s_can) {
+        vscp_frmw2_work(&s_fw1, NULL);
+      }
     }
 
     // Button click: CLASS1.INFORMATION Button
@@ -513,6 +598,7 @@ node_task(void *arg)
     // Alarm bit 0 in the standard alarm register while an alarm is shown
     if (display_get_alarms()) {
       s_fw.alarm_status |= 0x01;
+      s_fw1.alarm_status |= 0x01;
     }
 
     if (s_save_pending && ((millis() - s_save_time) >= SAVE_DELAY_MS)) {
@@ -544,15 +630,57 @@ node_button(int dbl)
 }
 
 int
-node_post_event(vscp_event_t *pev)
+node_post_event_from(vscp_event_t *pev, bool from_can)
 {
   if (NULL == pev) {
     return VSCP_ERROR_INVALID_POINTER;
   }
-  if ((NULL == s_queue) || (pdTRUE != xQueueSend(s_queue, &pev, 0))) {
+  // The queue copies the message (the pointer and the flag), not the event.
+  // A timeout of 0: a transport never waits for the node.
+  node_msg_t msg = { .pev = pev, .from_can = from_can };
+  if ((NULL == s_queue) || (pdTRUE != xQueueSend(s_queue, &msg, 0))) {
     return VSCP_ERROR_FIFO_FULL;
   }
   return VSCP_ERROR_SUCCESS;
+}
+
+int
+node_post_event(vscp_event_t *pev)
+{
+  return node_post_event_from(pev, false);
+}
+
+uint16_t
+node_can_nickname(void)
+{
+  return s_can ? s_fw1.nickname : 0xffff;
+}
+
+void
+node_start_can(void)
+{
+  // A copy of the Level II context, changed to a Level I node. The context
+  // is set up before the task sees s_can, so no lock is needed.
+  s_fw1                   = s_fw;
+  s_fw1.level             = VSCP_LEVEL1;
+  s_fw1.state             = FRMW2_STATE_NONE;
+  s_fw1.nickname          = s_regs.can_nickname; // 0xffff: nickname discovery
+  s_fw1.bUse16BitNickname = 0;
+  s_fw1.interval_caps     = 0; // Capabilities are a Level II event
+
+  // 0 means "use the default" for these two
+  s_fw1.probe_timeout       = VSCP_FRMW2_UNASSIGNED;
+  s_fw1.probe_timeout_count = VSCP_FRMW2_UNASSIGNED;
+
+  if (VSCP_ERROR_SUCCESS != vscp_frmw2_init(&s_fw1)) {
+    ESP_LOGE(TAG, "Failed to start the Level I (CAN4VSCP) firmware");
+    return;
+  }
+  s_fw1.zone    = s_regs.zone; // After init, which may reset them
+  s_fw1.subzone = s_regs.subzone;
+  memcpy(s_fw1.userId, s_regs.user_id, sizeof(s_fw1.userId));
+  s_can = true;
+  ESP_LOGI(TAG, "CAN4VSCP node started, nickname %s", (0xffff == s_regs.can_nickname) ? "to be found" : "saved");
 }
 
 void
@@ -585,7 +713,7 @@ node_start(const uint8_t *guid)
   strncpy((char *) s_fw.deviceName, THIS_FIRMWARE_DEVICE_NAME, sizeof(s_fw.deviceName) - 1);
   s_fw.ops = &s_fw_ops;
 
-  s_queue = xQueueCreate(QUEUE_SIZE, sizeof(vscp_event_t *));
+  s_queue = xQueueCreate(QUEUE_SIZE, sizeof(node_msg_t));
   if (VSCP_ERROR_SUCCESS != vscp_frmw2_init(&s_fw)) {
     ESP_LOGE(TAG, "Failed to start the VSCP firmware");
   }

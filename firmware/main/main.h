@@ -113,7 +113,8 @@ typedef enum {
   CH_MQTT,     // MQTT
   CH_BLE,      // BLE
   CH_UART,     // UART
-  CH_LINK_CLIENT // tcp/ip link protocol client (remote server)
+  CH_LINK_CLIENT, // tcp/ip link protocol client (remote server)
+  CH_CAN          // CAN4VSCP (CAN bus)
 } dev_channel_t;
 
 // All transports use this structure for state
@@ -244,6 +245,12 @@ typedef struct {
 #define DEFAULT_UDP_PORT       33333
 #define DEFAULT_UDP_ENCRYPTION true // AES-128 with the module key
 
+// CAN4VSCP (can4vscp.h). Auto: used when a CAN transceiver is found on the
+// RX pin at start. The pins are the ones of the display's own board.
+#define DEFAULT_CAN_MODE   2 // CAN4VSCP_MODE_AUTO
+#define DEFAULT_CAN_TX_PIN 23
+#define DEFAULT_CAN_RX_PIN 19
+
 #define DEFAULT_WEBSOCKETS_ENABLE   false
 #define DEFAULT_WEBSOCKETS_PORT     8884
 #define DEFAULT_WEBSOCKETS_USER     "vscp"
@@ -345,6 +352,11 @@ typedef struct {
   char udpUrl[32];     // UDP IP address
   uint16_t udpPort;    // UDP port
   uint8_t bUdpEncrypt; // Enable encryption for UDP messages
+
+  // CAN4VSCP
+  uint8_t canMode;  // 0 off, 1 on, 2 auto (see can4vscp.h)
+  uint8_t canTxPin; // GPIO to the transceiver's TXD (D) input
+  uint8_t canRxPin; // GPIO from the transceiver's RXD (R) output
 
   // Websocket server protocol
   uint8_t enableWebsock; // Enable Websocket server protocol

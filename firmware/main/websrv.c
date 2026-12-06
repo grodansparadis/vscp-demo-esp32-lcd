@@ -1,5 +1,23 @@
 /*
-  Web Server
+  websrv.c - The web interface (configuration pages and status)
+
+  VSCP ESP32 LCD display demo (vscp-demo-esp32-lcd)
+
+  Uses the ESP-IDF HTTP server (esp_http_server). start_webserver() starts
+  it; the server runs its own task and calls a "handler" function for each
+  request. Here almost every URL goes to one dispatcher which looks at the
+  path and calls the handler of that page (config_..._get_handler shows a
+  form, do_config_..._get_handler saves what the form sent).
+
+  Pages are made on the fly with httpd_resp_send_chunk(): the HTML is sent
+  in pieces, so no page needs to fit in RAM. Form values come in the query
+  string and are read with httpd_query_key_value(). Saved values go to NVS
+  (nvs_set_...) and to g_persistent (main.h).
+
+  All pages use basic authentication (validate_user in main.c).
+
+  The display has its own pages and JSON API in websrv-display.c, the
+  websockets are in websocksrv.c.
 
   This file is part of the VSCP (https://www.vscp.org)
 
@@ -71,6 +89,9 @@
 #include <soc/soc_caps.h>
 #include "tcpsrv_tls.h"
 #include "main.h"
+#include "can4vscp.h"
+#include "node.h"
+#include <driver/gpio.h>
 #include "vscp-ws1.h"
 #include "websocksrv.h"
 #include "websrv.h"
@@ -513,6 +534,56 @@ http_auth_basic(const char *username, const char *password)
 // HTTP GET handler for info page
 //
 
+///////////////////////////////////////////////////////////////////////////////
+// websrv_can_status_rows
+//
+// Table rows with the CAN4VSCP state, for the info and CAN pages. buf must
+// hold CHUNK_BUFSIZE bytes.
+//
+
+static void
+websrv_can_status_rows(httpd_req_t *req, char *buf)
+{
+  can4vscp_status_t st;
+  can4vscp_get_status(&st);
+
+  const char *state;
+  if (!st.active) {
+    state = (CAN4VSCP_MODE_OFF == g_persistent.canMode) ? "Off" : "Not used (no transceiver found)";
+  }
+  else if (st.bus_off) {
+    state = "Bus off (check the cable and the terminators)";
+  }
+  else {
+    state = "Running, 125 kbit/s";
+  }
+  sprintf(buf, "<tr><td class=\"name\">State:</td><td class=\"prop\">%s</td></tr>", state);
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+  if (st.active) {
+    uint16_t nick = node_can_nickname();
+    if (0xffff == nick) {
+      sprintf(buf, "<tr><td class=\"name\">Nickname:</td><td class=\"prop\">Searching for a free one</td></tr>");
+    }
+    else {
+      sprintf(buf, "<tr><td class=\"name\">Nickname:</td><td class=\"prop\">0x%02X (%u)</td></tr>", nick, nick);
+    }
+    httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+    sprintf(buf,
+            "<tr><td class=\"name\">Frames received / sent:</td><td class=\"prop\">%lu / %lu</td></tr>"
+            "<tr><td class=\"name\">Send errors / lost:</td><td class=\"prop\">%lu / %lu</td></tr>"
+            "<tr><td class=\"name\">Error counters TX / RX:</td><td class=\"prop\">%u / %u</td></tr>",
+            (unsigned long) st.rx_frames,
+            (unsigned long) st.tx_frames,
+            (unsigned long) st.tx_errors,
+            (unsigned long) st.rx_overruns,
+            st.tec,
+            st.rec);
+    httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+  }
+}
+
 static esp_err_t
 info_get_handler(httpd_req_t *req)
 {
@@ -795,6 +866,11 @@ info_get_handler(httpd_req_t *req)
           "<tr><td class=\"name\">Last Error Code:</td><td class=\"prop\">0x%08X</td></tr>",
           (unsigned int) g_persistent.lastError);
   httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+  // * * *  CAN4VSCP * * *
+  sprintf(buf, "<tr><td class='infoheader'>CAN4VSCP</td><td></td></tr>");
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+  websrv_can_status_rows(req, buf);
 
   // * * *  Connection * * *
   sprintf(buf, "<tr><td class='infoheader'>Connection</td><td></td></tr>");
@@ -2002,6 +2078,9 @@ config_get_handler(httpd_req_t *req)
   sprintf(buf, "<p><form id=but3 class=\"button\" action='cfgudp' method='get'><button>UDP</button></form></p>");
   httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
 
+  sprintf(buf, "<p><form id=but3 class=\"button\" action='cfgcan' method='get'><button>CAN4VSCP</button></form></p>");
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
   sprintf(
     buf,
     "<p><form id=but3 class=\"button\" action='cfgwebsockets' method='get'><button>Websockets</button></form></p>");
@@ -2136,6 +2215,10 @@ config_backup_get_handler(httpd_req_t *req)
   cJSON_AddStringToObject(persistent, "udpUrl", g_persistent.udpUrl);
   cJSON_AddNumberToObject(persistent, "udpPort", g_persistent.udpPort);
   cJSON_AddNumberToObject(persistent, "bUdpEncrypt", g_persistent.bUdpEncrypt);
+
+  cJSON_AddNumberToObject(persistent, "canMode", g_persistent.canMode);
+  cJSON_AddNumberToObject(persistent, "canTxPin", g_persistent.canTxPin);
+  cJSON_AddNumberToObject(persistent, "canRxPin", g_persistent.canRxPin);
 
   cJSON_AddNumberToObject(persistent, "enableWebsock", g_persistent.enableWebsock);
   cJSON_AddNumberToObject(persistent, "websockPort", g_persistent.websockPort);
@@ -2354,6 +2437,10 @@ static esp_err_t save_persistent_to_nvs(void)
   rv |= nvs_set_str(g_nvsHandle, "udpUrl", g_persistent.udpUrl);
   rv |= nvs_set_u16(g_nvsHandle, "udpPort", g_persistent.udpPort);
   rv |= nvs_set_u8(g_nvsHandle, "bUdpEncrypt", g_persistent.bUdpEncrypt);
+
+  rv |= nvs_set_u8(g_nvsHandle, "canMode", g_persistent.canMode);
+  rv |= nvs_set_u8(g_nvsHandle, "canTxPin", g_persistent.canTxPin);
+  rv |= nvs_set_u8(g_nvsHandle, "canRxPin", g_persistent.canRxPin);
 
   rv |= nvs_set_u8(g_nvsHandle, "enableWebsock", g_persistent.enableWebsock);
   rv |= nvs_set_u16(g_nvsHandle, "websockPort", g_persistent.websockPort);
@@ -2608,6 +2695,9 @@ do_config_restore_post_handler(httpd_req_t *req)
   backup_json_get_str(persistent, "udpUrl", g_persistent.udpUrl, sizeof(g_persistent.udpUrl));
   backup_json_get_u16(persistent, "udpPort", &g_persistent.udpPort);
   backup_json_get_u8(persistent, "bUdpEncrypt", &g_persistent.bUdpEncrypt);
+  backup_json_get_u8(persistent, "canMode", &g_persistent.canMode);
+  backup_json_get_u8(persistent, "canTxPin", &g_persistent.canTxPin);
+  backup_json_get_u8(persistent, "canRxPin", &g_persistent.canRxPin);
   backup_json_get_u8(persistent, "enableWebsock", &g_persistent.enableWebsock);
   backup_json_get_u16(persistent, "websockPort", &g_persistent.websockPort);
   backup_json_get_str(persistent, "websockUser", g_persistent.websockUser, sizeof(g_persistent.websockUser));
@@ -4698,6 +4788,121 @@ do_config_udp_get_handler(httpd_req_t *req)
 // ----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
+// config_can_get_handler
+//
+// The CAN4VSCP page: mode, pins and the state of the bus.
+//
+
+static esp_err_t
+config_can_get_handler(httpd_req_t *req)
+{
+  char *buf = (char *) calloc(CHUNK_BUFSIZE, 1);
+  if (NULL == buf) {
+    return ESP_ERR_NO_MEM;
+  }
+  const esp_app_desc_t *appDescr = esp_app_get_description();
+
+  sprintf(buf, WEBPAGE_START_TEMPLATE, g_persistent.nodeName, "CAN4VSCP Configuration");
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+  sprintf(buf,
+          "<p>The display is also a VSCP Level I node on a CAN4VSCP bus (125 kbit/s) when the board has a "
+          "CAN transceiver. Changes are used after a restart.</p>"
+          "<table>");
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+  websrv_can_status_rows(req, buf);
+  httpd_resp_send_chunk(req, "</table>", HTTPD_RESP_USE_STRLEN);
+
+  sprintf(buf,
+          "<div><form class=\"button\" action='/docfgcan' method='get'><fieldset>"
+          "Use CAN:<select name=\"mode\">"
+          "<option value=\"2\" %s>Auto (if a transceiver is found)</option>"
+          "<option value=\"1\" %s>On</option>"
+          "<option value=\"0\" %s>Off</option>"
+          "</select>",
+          (CAN4VSCP_MODE_AUTO == g_persistent.canMode) ? "selected" : "",
+          (CAN4VSCP_MODE_ON == g_persistent.canMode) ? "selected" : "",
+          (CAN4VSCP_MODE_OFF == g_persistent.canMode) ? "selected" : "");
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+  sprintf(buf,
+          "TX GPIO <small style=\"display:inline;margin:0\">(default %d)</small>:"
+          "<input type=\"number\" min=\"0\" max=\"33\" name=\"tx\" value=\"%d\">"
+          "RX GPIO <small style=\"display:inline;margin:0\">(default %d)</small>:"
+          "<input type=\"number\" min=\"0\" max=\"39\" name=\"rx\" value=\"%d\">",
+          DEFAULT_CAN_TX_PIN,
+          g_persistent.canTxPin,
+          DEFAULT_CAN_RX_PIN,
+          g_persistent.canRxPin);
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+  sprintf(buf, "<button class=\"bgrn bgrn:hover\">Save</button></fieldset></form></div>");
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+
+  sprintf(buf, WEBPAGE_CONFIG_END_TEMPLATE, web_ui_version(appDescr), g_persistent.nodeName);
+  httpd_resp_send_chunk(req, buf, HTTPD_RESP_USE_STRLEN);
+  httpd_resp_send_chunk(req, NULL, 0);
+
+  free(buf);
+  return ESP_OK;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// do_config_can_get_handler
+//
+// Save the CAN4VSCP page. The form is sent as a query string:
+//   /docfgcan?mode=2&tx=23&rx=19
+//
+
+static esp_err_t
+do_config_can_get_handler(httpd_req_t *req)
+{
+  size_t len = httpd_req_get_url_query_len(req) + 1;
+  if (len > 1) {
+    char *query = malloc(len);
+    char param[16];
+    if (NULL == query) {
+      return ESP_ERR_NO_MEM;
+    }
+    if (ESP_OK == httpd_req_get_url_query_str(req, query, len)) {
+      if (ESP_OK == httpd_query_key_value(query, "mode", param, sizeof(param))) {
+        int mode = atoi(param);
+        if ((mode >= CAN4VSCP_MODE_OFF) && (mode <= CAN4VSCP_MODE_AUTO)) {
+          g_persistent.canMode = (uint8_t) mode;
+        }
+      }
+      // Output capable GPIOs for TX (34-39 are inputs only), any for RX
+      if (ESP_OK == httpd_query_key_value(query, "tx", param, sizeof(param))) {
+        int pin = atoi(param);
+        if (GPIO_IS_VALID_OUTPUT_GPIO(pin)) {
+          g_persistent.canTxPin = (uint8_t) pin;
+        }
+      }
+      if (ESP_OK == httpd_query_key_value(query, "rx", param, sizeof(param))) {
+        int pin = atoi(param);
+        if (GPIO_IS_VALID_GPIO(pin)) {
+          g_persistent.canRxPin = (uint8_t) pin;
+        }
+      }
+      nvs_set_u8(g_nvsHandle, "canMode", g_persistent.canMode);
+      nvs_set_u8(g_nvsHandle, "canTxPin", g_persistent.canTxPin);
+      nvs_set_u8(g_nvsHandle, "canRxPin", g_persistent.canRxPin);
+      if (ESP_OK != nvs_commit(g_nvsHandle)) {
+        ESP_LOGE(TAG, "Failed to save the CAN4VSCP settings");
+      }
+    }
+    free(query);
+  }
+
+  const char *resp_str =
+    "<html><head><meta charset='utf-8'><meta http-equiv=\"refresh\" content=\"2;url=cfgcan\" "
+    "/><style>" WEBPAGE_STYLE_CSS "</style></head><body><h2 class=\"name\">Saved. Restart the node to use the "
+    "new CAN settings.</h2></body></html>";
+  httpd_resp_send(req, resp_str, HTTPD_RESP_USE_STRLEN);
+  return ESP_OK;
+}
+
+///////////////////////////////////////////////////////////////////////////////
 // config_websockets_get_handler
 //
 
@@ -6036,6 +6241,14 @@ default_get_handler(httpd_req_t *req)
   if (0 == strncmp(req->uri, "/docfgmulticast", 15)) {
     ESP_LOGV(TAG, "--------- docfgmulticast ---------\n");
     return do_config_multicast_get_handler(req);
+  }
+
+  if (0 == strncmp(req->uri, "/cfgcan", 7)) {
+    return config_can_get_handler(req);
+  }
+
+  if (0 == strncmp(req->uri, "/docfgcan", 9)) {
+    return do_config_can_get_handler(req);
   }
 
   if (0 == strncmp(req->uri, "/cfgudp", 7)) {

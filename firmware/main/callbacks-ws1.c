@@ -23,6 +23,15 @@
   SOFTWARE.
 */
 
+/*
+  callbacks-ws1.c - The node's side of the VSCP websocket protocol 1 (vscp-ws1.c)
+
+  The protocol code calls these callbacks to send replies on the websocket
+  (httpd_ws_send_frame on the ESP-IDF HTTP server), check users, send events
+  to the node (handle_incoming_event in main.c) and so on.
+*/
+
+
 #include <stdio.h>
 #include <string.h>
 #include <sys/param.h>

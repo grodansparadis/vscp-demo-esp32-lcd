@@ -31,6 +31,15 @@
  * ******************************************************************************
  */
 
+/*
+  vscp-binary.c - VSCP binary protocol (the binary frames of websocket 1)
+
+  Protocol code only: it does not use ESP-IDF. Parses binary command frames
+  and builds the replies; the vscp_binary_callback_... functions in
+  callbacks-binary.c do the node specific work.
+*/
+
+
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>

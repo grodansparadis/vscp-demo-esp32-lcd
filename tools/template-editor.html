@@ -60,14 +60,14 @@ table.h td{border-bottom:1px solid #234;padding:4px 6px;vertical-align:top}
 <h1>VSCP LCD template editor</h1>
 <span id="conn">Node <input id="c-url" placeholder="http://192.168.1.50"> <input id="c-user" placeholder="user" value="vscp">
 <input id="c-pw" type="password" placeholder="password"></span>
-<button id="b-load">Load from node</button>
-<button id="b-save" class="g">Save to node</button>
-<button id="b-open">Open file</button>
-<button id="b-dl">Download</button>
-<button id="b-def" class="y">Built in layout</button>
+<button id="b-load" title="Read the layout and the display size from the node (the editor's changes are replaced)">Load from node</button>
+<button id="b-save" class="g" title="Send the layout to the node; it is saved there and used at once">Save to node</button>
+<button id="b-open" title="Open a layout JSON file from this computer">Open file</button>
+<button id="b-dl" title="Save the layout as a JSON file (lcd-layout.json) on this computer">Download</button>
+<button id="b-def" class="y" title="Load the node's built in layout into the editor (not saved until Save to node)">Built in layout</button>
 <span class="sp"></span>
 <span id="status"></span>
-<a id="b-back" href="/display" style="color:#8fdde3">Display &raquo;</a>
+<a id="b-back" href="/display" title="The display page of the node: live view and control" style="color:#8fdde3">Display &raquo;</a>
 <input id="file" type="file" accept=".json,application/json" style="display:none">
 </header>
 <main>
@@ -80,7 +80,7 @@ table.h td{border-bottom:1px solid #234;padding:4px 6px;vertical-align:top}
 <div class="row">
 <label>Preview<select id="p-what" class="w4"></select></label>
 <label class="ck"><input id="p-run" type="checkbox" checked>Run</label>
-<button id="p-restart" class="s">Restart</button>
+<button id="p-restart" class="s" title="Start the preview from the beginning (scrolling, animations, screen times)">Restart</button>
 </div>
 <div class="lcdbox"><canvas id="lcd" width="400" height="100"></canvas></div>
 <div class="info" id="p-info"></div>
@@ -557,11 +557,11 @@ function move(arr, i, d) {
 function listHeader(arr, i, kind, title) {
   return el('h3', {onclick: () => { sel[kind] = i; render(); }},
     el('span', {class: 'nm'}, title),
-    el('button', {class: 's', onclick: e => { e.stopPropagation(); move(arr, i, -1); changed(true); }}, '▲'),
-    el('button', {class: 's', onclick: e => { e.stopPropagation(); move(arr, i, 1); changed(true); }}, '▼'),
-    el('button', {class: 's', onclick: e => { e.stopPropagation(); arr.splice(i + 1, 0, structuredClone(arr[i]));
+    el('button', {class: 's', title: 'Move up (earlier in the list)', onclick: e => { e.stopPropagation(); move(arr, i, -1); changed(true); }}, '▲'),
+    el('button', {class: 's', title: 'Move down (later in the list)', onclick: e => { e.stopPropagation(); move(arr, i, 1); changed(true); }}, '▼'),
+    el('button', {class: 's', title: 'Make a copy of ' + title + ' after it', onclick: e => { e.stopPropagation(); arr.splice(i + 1, 0, structuredClone(arr[i]));
       arr[i + 1].name = (arr[i].name || 'x') + '2'; changed(true); }}, 'Copy'),
-    el('button', {class: 's r', onclick: e => { e.stopPropagation(); if (confirm('Remove ' + title + '?')) {
+    el('button', {class: 's r', title: 'Remove ' + title, onclick: e => { e.stopPropagation(); if (confirm('Remove ' + title + '?')) {
       arr.splice(i, 1); changed(true); } }}, '✕'));
 }
 
@@ -578,9 +578,9 @@ function linesEditor(obj) {
     sc.value = l.scroll || 'auto';
     sc.onchange = () => { l.scroll = sc.value; changed(); };
     box.append(el('div', {class: 'line'}, (i + 1) + '', t, al, sc,
-      el('button', {class: 's r', onclick: () => { obj.lines.splice(i, 1); changed(true); }}, '✕')));
+      el('button', {class: 's r', title: 'Remove row ' + (i + 1), onclick: () => { obj.lines.splice(i, 1); changed(true); }}, '✕')));
   });
-  if (obj.lines.length < 4) box.append(el('button', {class: 's', onclick: () => { obj.lines.push({text: ''}); changed(true); }}, '+ Row'));
+  if (obj.lines.length < 4) box.append(el('button', {class: 's', title: 'Add a row of text (at most four)', onclick: () => { obj.lines.push({text: ''}); changed(true); }}, '+ Row'));
   return box;
 }
 
@@ -608,7 +608,7 @@ const TABS = {
             field('Seconds', s, 'duration', 'int', {ph: '5'}),
             field('Font', s, 'font', 'select', {options: ['normal', 'big'], tip: 'big: the first row is two rows high digits'}),
             field('Backlight', s, 'color', 'color'),
-            el('button', {class: 's', onclick: () => { delete s.color; changed(true); }}, 'No colour'),
+            el('button', {class: 's', title: 'No backlight colour for this screen: use the display\'s own', onclick: () => { delete s.color; changed(true); }}, 'No colour'),
             field('On', s, 'enabled', 'check', {def: true}),
             field('Only with data', s, 'requireData', 'check')),
           linesEditor(s),
@@ -616,12 +616,12 @@ const TABS = {
           s.images.map((ov, k) => el('div', {class: 'row'},
             field('Image', ov, 'name', 'select', {options: (layout.images || []).concat(layout.glyphs || []).map(x => x.name)}),
             field('x', ov, 'x', 'int'), field('y', ov, 'y', 'int'),
-            el('button', {class: 's r', onclick: () => { s.images.splice(k, 1); changed(true); }}, '✕'))),
-          s.images.length < 4 ? el('button', {class: 's', onclick: () => { s.images.push({name: (layout.images || layout.glyphs || [{}])[0]?.name || '', x: 0, y: 0}); changed(true); }}, '+ Image') : null);
+            el('button', {class: 's r', title: 'Remove this image from the screen', onclick: () => { s.images.splice(k, 1); changed(true); }}, '✕'))),
+          s.images.length < 4 ? el('button', {class: 's', title: 'Put an image or glyph on this screen (at most four)', onclick: () => { s.images.push({name: (layout.images || layout.glyphs || [{}])[0]?.name || '', x: 0, y: 0}); changed(true); }}, '+ Image') : null);
       }
       p.append(item);
     });
-    p.append(el('button', {class: 'g', onclick: () => { arr.push({name: 'Screen' + (arr.length + 1), duration: 5,
+    p.append(el('button', {class: 'g', title: 'Add a new screen at the end', onclick: () => { arr.push({name: 'Screen' + (arr.length + 1), duration: 5,
       lines: [{text: '{{name}}'}, {text: '{{time}}'}]}); sel.screens = arr.length - 1; changed(true); }}, '+ Screen'));
     return p;
   },
@@ -646,7 +646,7 @@ const TABS = {
       }
       p.append(item);
     });
-    p.append(el('button', {class: 'g', onclick: () => { arr.push({name: 'Alarm' + (arr.length + 1), class: 1, type: 2,
+    p.append(el('button', {class: 'g', title: 'Add a new alarm: a screen shown while an event says so', onclick: () => { arr.push({name: 'Alarm' + (arr.length + 1), class: 1, type: 2,
       clearClass: 1, clearType: 13, color: '#ff0000', blink: 500, lines: [{text: 'ALARM', align: 'center'},
       {text: 'Zone {{event.zone}}', align: 'center'}]}); sel.alarms = arr.length - 1; changed(true); }}, '+ Alarm'));
     return p;
@@ -685,7 +685,7 @@ const TABS = {
       }
       p.append(item);
     });
-    p.append(el('button', {class: 'g', onclick: () => { arr.push({name: 'var' + (arr.length + 1), class: 10, type: 6,
+    p.append(el('button', {class: 'g', title: 'Add a new variable: a value taken from events', onclick: () => { arr.push({name: 'var' + (arr.length + 1), class: 10, type: 6,
       value: 'measurement', sample: '0'}); sel.vars = arr.length - 1; changed(true); }}, '+ Variable'));
     return p;
   },
@@ -730,21 +730,21 @@ const TABS = {
           field('Frame ms', im, 'interval', 'int', {ph: '500'})), grid,
           el('div', {class: 'row'},
             el('span', {class: 'info'}, 'Frame ' + (cur + 1) + ' of ' + frames.length),
-            el('button', {class: 's', onclick: () => { sel.frame = (cur + frames.length - 1) % frames.length; render(); }}, '◀'),
-            el('button', {class: 's', onclick: () => { sel.frame = (cur + 1) % frames.length; render(); }}, '▶'),
-            el('button', {class: 's', onclick: () => { im.frames = frames.slice(); im.frames.splice(cur + 1, 0, frames[cur].slice());
+            el('button', {class: 's', title: 'Previous frame', onclick: () => { sel.frame = (cur + frames.length - 1) % frames.length; render(); }}, '◀'),
+            el('button', {class: 's', title: 'Next frame', onclick: () => { sel.frame = (cur + 1) % frames.length; render(); }}, '▶'),
+            el('button', {class: 's', title: 'Add a frame after this one, a copy of it (animation)', onclick: () => { im.frames = frames.slice(); im.frames.splice(cur + 1, 0, frames[cur].slice());
               delete im.bits; sel.frame = cur + 1; changed(true); }}, '+ Frame'),
-            frames.length > 1 ? el('button', {class: 's r', onclick: () => { frames.splice(cur, 1);
+            frames.length > 1 ? el('button', {class: 's r', title: 'Remove this frame', onclick: () => { frames.splice(cur, 1);
               if (frames.length === 1) { im.bits = frames[0]; delete im.frames; } sel.frame = 0; changed(true); }}, '− Frame') : null,
-            el('button', {class: 's', onclick: () => { frames[cur] = frames[cur].map(r => r.replace(/./g, '.')); changed(true); }}, 'Clear'),
-            el('button', {class: 's', onclick: () => { frames[cur] = frames[cur].map(r => [...r].map(ch => '#1Xx'.includes(ch) ? '.' : '#').join(''));
+            el('button', {class: 's', title: 'Turn all pixels of this frame off', onclick: () => { frames[cur] = frames[cur].map(r => r.replace(/./g, '.')); changed(true); }}, 'Clear'),
+            el('button', {class: 's', title: 'Swap on and off pixels of this frame', onclick: () => { frames[cur] = frames[cur].map(r => [...r].map(ch => '#1Xx'.includes(ch) ? '.' : '#').join(''));
               changed(true); }}, 'Invert')));
       }
       p.append(item);
     });
-    p.append(el('button', {class: 'g', onclick: () => { layout.glyphs.push({name: 'g' + (layout.glyphs.length + 1),
+    p.append(el('button', {class: 'g', title: 'Add a glyph: one character cell (5x8 pixels), for example a letter the LCD lacks', onclick: () => { layout.glyphs.push({name: 'g' + (layout.glyphs.length + 1),
       bits: Array(8).fill('.....')}); sel.images = layout.glyphs.length - 1; changed(true); }}, '+ Glyph'), ' ',
-      el('button', {class: 'g', onclick: () => { layout.images.push({name: 'img' + (layout.images.length + 1), w: 2, h: 1,
+      el('button', {class: 'g', title: 'Add an image of several cells, put on screens or in text with {{img:name}}', onclick: () => { layout.images.push({name: 'img' + (layout.images.length + 1), w: 2, h: 1,
         bits: Array(8).fill('..........')}); sel.images = layout.glyphs.length + layout.images.length - 1; changed(true); }}, '+ Image'));
     return p;
   },
@@ -762,7 +762,7 @@ const TABS = {
   json() {
     const ta = el('textarea', {rows: 30, spellcheck: false});
     ta.value = JSON.stringify(layout, null, 2);
-    return el('div', {}, ta, el('button', {class: 'g', onclick: () => {
+    return el('div', {}, ta, el('button', {class: 'g', title: 'Use the JSON above as the layout (not saved until Save to node)', onclick: () => {
       try { layout = JSON.parse(ta.value); changed(true); status('JSON used', 'ok'); }
       catch (e) { status('JSON: ' + e.message, 'warn'); }
     }}, 'Use this JSON'));
@@ -793,10 +793,17 @@ const TABS = {
 
 const TAB_NAMES = {screens: 'Screens', alarms: 'Alarms', vars: 'Variables', images: 'Glyphs & images',
                    settings: 'Settings', json: 'JSON', help: 'Markers'};
+const TAB_TIPS = {screens: 'The screens the display shows in turn',
+                  alarms: 'Alarm screens, started and cleared by events',
+                  vars: 'Variables: values taken from events, used in templates as {{name}}',
+                  images: 'User glyphs (characters) and images, also animated',
+                  settings: 'Scrolling and message settings',
+                  json: 'The whole layout as JSON, to read or edit by hand',
+                  help: 'The markers that can be used in templates'};
 
 function render() {
   $('tabs').replaceChildren(...Object.entries(TAB_NAMES).map(([k, n]) =>
-    el('button', {class: tab === k ? 'on' : '', onclick: () => { tab = k; render(); }}, n)));
+    el('button', {class: tab === k ? 'on' : '', title: TAB_TIPS[k], onclick: () => { tab = k; render(); }}, n)));
   $('panel').replaceChildren(TABS[tab]());
   fillPreviewList();
 }

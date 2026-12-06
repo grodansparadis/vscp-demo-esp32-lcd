@@ -5,6 +5,8 @@ Add each change under **Unreleased** when it is made.
 
 ## Unreleased
 
+- Template editor: every button has a tooltip that says what it does.
+
 ## v0.0.2 - 2026-12-06
 
 - CAN4VSCP: with a CAN transceiver (SN65HVD230 on GPIO23/GPIO19) the node

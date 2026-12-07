@@ -1,6 +1,6 @@
 ![VSCP logo](./images/logo_400.png)
 
-# VSCP ESP32 LCD display demo
+# VSCP ESP32 LCD display demo <small>0.0.2</small>
 
 A character LCD that shows what happens in your VSCP system.
 

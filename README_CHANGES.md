@@ -5,7 +5,10 @@ Add each change under **Unreleased** when it is made.
 
 ## Unreleased
 
+## v0.0.3 - 2026-12-07
+
 - Template editor: every button has a tooltip that says what it does.
+- Docs: the version on the cover page; the document history newest first.
 
 ## v0.0.2 - 2026-12-06
 

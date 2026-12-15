@@ -14,3 +14,5 @@
   * [HTTP API](./http-api.md)
   * [A tour of the code](./code-tour.md)
 * [Document history](./history.md)
+* [Whole manual (print)](print.md)
+* [Manual as PDF](https://github.com/grodansparadis/vscp-demo-esp32-lcd/releases/download/docs-latest/vscp-demo-esp32-lcd.pdf)

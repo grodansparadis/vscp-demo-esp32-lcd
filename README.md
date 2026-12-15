@@ -55,3 +55,10 @@ and set up the display under **Configuration → Display hardware**. See
 ## License
 
 MIT, see [LICENSE](LICENSE). The documentation is CC BY 4.0.
+
+## Manual as PDF
+
+The whole manual is available as a PDF:
+[vscp-demo-esp32-lcd.pdf](https://github.com/grodansparadis/vscp-demo-esp32-lcd/releases/download/docs-latest/vscp-demo-esp32-lcd.pdf) (latest, made from the docs on main).
+Every release includes the PDF manual of its own version, made by the
+**PDF manual** workflow; see [docs/tools/README.md](docs/tools/README.md).
